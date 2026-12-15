@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>Floor &amp; Poster</title>
+<meta name="claude:search" content="A phone study app for researchers preparing for an international conference in sleep science, rehabilitation and nursing: listen to question-and-answer exchanges from the floor, read research posters section by section, learn frequent words, idioms and grammar, shadow model sentences with one-tap continuous play or one sentence at a time, and take quizzes, with Japanese explanations and a built-in offline dictionary. Indigo header on warm off-white.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Floor&amp;Poster"><meta name="theme-color" content="#2b3a7a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm study partner for a researcher preparing for an international conference; Japanese UI, large text
+   IDEA the poster board and the floor microphone: read a poster, hear the questions from the floor
+   COLOUR warm off-white board, deep indigo header, coral for play, green/red for marks
+   TYPE Atkinson Hyperlegible for English, BIZ UDPGothic for Japanese; base 18px, English 20-21px
+   LAYOUT phone first: header, segmented chooser, content cards, tab bar fixed at bottom */
+:root{color-scheme:light dark;
+--f:"Atkinson Hyperlegible","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+--bg:light-dark(#f5f3ee,#14161c);--paper:light-dark(#fff,#1d2029);--ink:light-dark(#1b1f2b,#e8eaf0);--mute:light-dark(#5b6172,#a7adbd);
+--line:light-dark(#dcd8ce,#323646);--soft:light-dark(#ecebf6,#262a38);--band:light-dark(#2b3a7a,#222d60);--bandink:#fff;
+--play:light-dark(#d9573b,#ff7f61);--playink:#fff;--ok:light-dark(#137a54,#4fd19a);--ng:light-dark(#c0392b,#ff8a7a);--hi:light-dark(#fff0b8,#4b4116);
+--sleep:light-dark(#4057b8,#8ea1ff);--rehab:light-dark(#0f7d6e,#4fd1bd);--nurse:light-dark(#b0436e,#ff8fbb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--f);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--band);color:var(--bandink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+h1{font-size:21px;margin:0;flex:1;line-height:1.2}
+h1 small{display:block;font-size:13px;font-weight:400;opacity:.85}
+.rate{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;color:#fff;font-size:16px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h2{font-size:21px;margin:18px 0 8px}
+h3{font-size:19px;margin:14px 0 6px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:16px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 15px;font-size:17px}
+.seg button.on{background:var(--band);border-color:var(--band);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.list button.item{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:8px 0}
+.item b{display:block;font-size:19px}
+.tag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff;background:var(--mute);vertical-align:2px}
+.tag.sleep{background:var(--sleep)}.tag.rehab{background:var(--rehab)}.tag.nurse{background:var(--nurse)}
+.tag.ty{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.en{font-size:21px;line-height:1.55}
+.ja{color:var(--mute);font-size:17px;margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 16px;font-size:17px;min-height:48px}
+.btn.main{background:var(--play);border-color:var(--play);color:var(--playink);font-weight:700}
+.btn.main.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.big{width:100%;font-size:20px;min-height:60px}
+.btn.on{background:var(--soft);border-color:var(--band)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:16px}
+.play{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:none;background:var(--play);color:#fff;display:grid;place-items:center;font-size:17px;padding:0}
+.play.ghost{background:var(--soft);color:var(--ink)}
+.s{display:flex;gap:10px;align-items:flex-start;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:10px;scroll-margin:120px}
+.s:last-child{border-bottom:none}
+.s .tx{flex:1;min-width:0}
+.s.now{background:var(--hi)}
+.who{font-size:14px;font-weight:700;color:var(--mute)}
+.who.C{color:var(--sleep)}.who.Q{color:var(--nurse)}.who.P{color:var(--rehab)}
+.hide-en .s .en{filter:blur(7px)}
+.hide-en .s.peek .en{filter:none}
+.hide-ja .ja.jo{display:none}
+.w{border-radius:4px;cursor:pointer}
+.w:active{background:var(--hi)}
+.star{border:none;background:none;font-size:24px;color:var(--mute);padding:4px 6px;line-height:1}
+.star.on{color:#e3a008}
+/* poster */
+.poster{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden}
+.poster .ptitle{background:var(--band);color:#fff;padding:14px}
+.poster .ptitle .en{font-weight:700;font-size:22px}
+.poster .ptitle .ja{color:rgba(255,255,255,.85)}
+.psec{padding:6px 12px 10px;border-top:1px solid var(--line)}
+.psec h4{margin:8px 0 2px;font-size:17px;letter-spacing:.05em;text-transform:uppercase;color:var(--band)}
+@media (prefers-color-scheme:dark){.psec h4{color:#a9b6ff}}
+.psec .s{padding:8px 4px}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:19px;min-height:52px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.opt.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 14%,var(--paper))}
+.fb{font-weight:700;margin:6px 0}.fb.ok{color:var(--ok)}.fb.ng{color:var(--ng)}
+.prog{font-size:16px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:50px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;font-size:20px}
+.chip.used{opacity:.25}
+.answer{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:64px}
+.hl{background:var(--hi);border-radius:4px;padding:0 2px}
+.keys{margin:6px 0 0;padding-left:20px}
+.keys li{margin:4px 0}
+.wrow{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.wrow .tx{flex:1}
+.wrow .en{font-size:20px;font-weight:700}
+.hide-mean .wrow .ja{visibility:hidden}
+.hide-mean .wrow.peek .ja{visibility:visible}
+.switch{display:flex;align-items:center;gap:8px;font-size:17px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px}
+.switch.on{border-color:var(--band);background:var(--soft);font-weight:700}
+.switch .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}
+.switch.on .dot{background:var(--band);border-color:var(--band)}
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;border:none;background:none;padding:8px 0 7px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--band);font-weight:700}
+@media (prefers-color-scheme:dark){.tab.on{color:#a9b6ff}}
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+#sheet[hidden]{display:none}
+#sheet .in{background:var(--paper);width:100%;max-width:760px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90vw;font-size:16px}
+.sticky{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:4;background:var(--bg);padding:6px 0}
+.note{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+#dl{max-width:760px;margin:10px auto 0;padding:10px 14px;border-radius:12px;font-size:16px;background:var(--soft);border:1px solid var(--line);width:calc(100% - 28px)}
+#dl.ok{background:color-mix(in srgb,var(--ok) 12%,var(--paper));border-color:var(--ok)}
+#dl .bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}#dl .bar i{display:block;height:100%;background:var(--band)}
+
+</style>
+</head><body>
+<header><div class="hrow"><h1>Floor &amp; Poster<small>学会の質疑とポスターの英語 <span id="ver"></span></small></h1><button class="rate" id="rate" aria-label="読み上げの速さ">速さ ふつう</button></div></header>
+<div id="dl" hidden></div>
+<main id="main"></main>
+<div id="sheet" hidden></div>
+<nav class="tabs" role="tablist">
+<button class="tab" data-v="qa" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M15 9h5v8h-1v3l-4-3h-4v-1"/></svg>質疑を聞く</button>
+<button class="tab" data-v="poster" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="1"/><path d="M7 7h10M7 10h6M8 16l-2 5M16 16l2 5"/></svg>ポスター</button>
+<button class="tab" data-v="learn" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h5"/></svg>単語・文法</button>
+<button class="tab" data-v="shadow" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10v4"/></svg>シャドー</button>
+<button class="tab" data-v="test" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>テスト</button>
+</nav>
+<script>
+const AUDIO=new Set(["0112ae03", "013fbf07", "01e1055b", "01f8f22e", "02a068d6", "02aaaa7f", "02d93091", "03798eb9", "03863f69", "045f9457", "04db6074", "0552b66d", "05c72abc", "06969f81", "06eefd2c", "07914ee6", "07c42517", "07dc0223", "091d2bdd", "09580e20", "09848619", "09b9a028", "09c8f137", "09f331c2", "0a2b01be", "0a7b8ed6", "0a8d7ced", "0aac7659", "0ac5b200", "0b260efa", "0b3307b1", "0bb28c3e", "0be8e64c", "0beb8877", "0c90d943", "0c91694e", "0c9cd44c", "0d1d2250", "0d34defe", "0d8c3f78", "0dce2be6", "0dd6f217", "0fc61125", "1104ca34", "11273b6f", "11716af4", "11729dd9", "117e36e7", "11ef7478", "11f898a9", "1205244c", "12497542", "129cbded", "12b9d3c7", "13368cb0", "13e17caf", "13fc1f83", "1406eb13", "141b9d9e", "14c17f08", "14e00837", "14ef1336", "14fb4eb3", "1557fef8", "156d87c4", "1579306f", "157dea49", "15c0c325", "15c102ee", "165370af", "1674fb73", "168f405c", "16e7a22a", "1709e08b", "17529ba5", "1767e5b4", "176ab8a1", "17bf0457", "17e9fe31", "181504be", "1854d344", "18c833a8", "18e320ff", "1913e65e", "193e5f3f", "1986b239", "1a4ce32c", "1a5f59ca", "1a6344b9", "1a675c3f", "1a8b0d79", "1a93968c", "1ac9ee1c", "1accd577", "1b68d5ef", "1b81cf45", "1b8f2fab", "1bb29e2b", "1c75978b", "1c92e1e0", "1cf79c7c", "1cfbcca5", "1d099607", "1d6daf8e", "1d86163b", "1df014df", "1e0b1592", "1e513aae", "1e5f4bee", "1e6a489c", "1e6db92d", "1e9b92ca", "1ea3e1a6", "1ef80e5e", "1f48a8bc", "1f706e0f", "1f9ac61a", "1fa30d76", "1fa6ec21", "1fd1b786", "20195390", "202f9e7f", "203bedd6", "209a98f1", "209f0f7c", "21219709", "21599313", "21643bee", "21afe957", "21d2ad4a", "22550b1e", "226477ca", "2283f14a", "2297f4b2", "229b19f6", "2302b845", "232592b4", "233341b9", "234c5f97", "23bd3f62", "242378f5", "245a714a", "24b5db1b", "25bcfb43", "25ce61f8", "25d90a45", "25e403f2", "266f093e", "278b690c", "2821a04d", "288b8c4e", "29384dcf", "299a7ec8", "29ff04ed", "2a045512", "2a0ae230", "2a61eba4", "2b69fd4d", "2b775b19", "2c6a4bb2", "2c7f2dbf", "2cf62e73", "2cfcfddd", "2d169847", "2d960154", "2e266486", "2e492c59", "2f31d20a", "2f4a9221", "2fa41281", "2fdf8f47", "3014723d", "301cb737", "30862a24", "30e5cb1b", "312961fd", "31531836", "31532f2b", "31b4b360", "31f0aa53", "321fc7f5", "324e0a42", "325eb5f4", "32734f80", "32bb7bfc", "32ea0cd5", "3352407d", "35d3c1df", "363df5d7", "3653d1fc", "368c592c", "369d1e17", "377a2ea0", "37b0fa16", "37df9fa1", "3803f601", "3863fc53", "3882a6e2", "390c1d15", "39965592", "3996fa73", "39f96c5e", "3a115d84", "3a5ebfb3", "3b0fbc96", "3b32cdb7", "3c1f7c72", "3cb5ab8b", "3cfe153a", "3d12217f", "3d300c25", "3d3a0796", "3d950c00", "3dc7581d", "3ddb2e6d", "3de6c6c9", "3df3b514", "3e756cb5", "3e881158", "3ebf3114", "3f6ced40", "3ff4d0c9", "403b13f0", "412d01cc", "4241e498", "424f2940", "4252d48a", "427802ba", "42d0de4f", "435a917e", "43c0cc82", "443a4092", "4463e1e4", "447a3945", "44a5c6bf", "458b8fab", "45ebe138", "46115125", "463d25b4", "466ab9a7", "4694fca0", "4724a4c2", "47913860", "47b1d8d6", "482d32fc", "4836e18b", "484b0984", "4870616d", "4954a837", "4a15d49f", "4a1a90a0", "4a1b384e", "4a4b2827", "4af2087f", "4b062f3a", "4b574fc4", "4b6ad829", "4c662ec7", "4c9b3abc", "4da9fcc6", "4e302523", "4e9bcd3f", "4ec4c1db", "4ecc05ac", "4f22a871", "4f55b414", "4f7a43e4", "4fdfc417", "50381ec8", "50964c45", "52549b0b", "528bc009", "52c10b0f", "5389c842", "5403ee5b", "5466911e", "55737b28", "55818cde", "558bf44a", "55af939a", "55d8f1bc", "569f7d95", "570570af", "570d9a51", "5781285c", "57c17f69", "57dab015", "57fe7ba8", "58e8d7db", "58eba207", "58ed6796", "5926cfaa", "593d70e1", "5952171f", "5954f224", "59aa0faa", "59f473d7", "59fd6c7c", "5ac4cae9", "5af89db6", "5b5c462e", "5b9f3ae2", "5bc5f2d1", "5bfd9255", "5bff6605", "5c05788e", "5c47a1fb", "5c4898bb", "5c61f2e0", "5c8ec84b", "5c9380f7", "5c962ed8", "5ce1bd34", "5cf4cf85", "5dc56222", "5e0bb118", "5e273d3c", "5e37bfc0", "5ea67d55", "5f114360", "5f311599", "5f787528", "5fd4016c", "609df10b", "60b795e5", "60ed889b", "60efedaf", "60ff63e5", "6157d39c", "61bfce3f", "625b4bbb", "6261374d", "626b9c66", "62a83a87", "62b30e06", "62bd710d", "62cf2259", "62e0d783", "631ec36b", "635bda3f", "637824c9", "642315d6", "6423385d", "6493ecc5", "649f97c1", "64f2316d", "65117741", "65169077", "65602eb9", "65c82350", "65d81639", "660e0fd0", "665bde8c", "66a07dd9", "66af0b69", "67a695c6", "67ae8e90", "6837b3b6", "689f9d97", "68d7770b", "68dd86eb", "68e6ebcd", "6963e9df", "699642c6", "699f9f2a", "69aea9b4", "69b3d07d", "69c5e967", "69f78496", "6a07ff9b", "6aaa2a6d", "6ad21da5", "6af84dc5", "6b027957", "6b9544f3", "6be53d06", "6be6b72d", "6beee0cc", "6c00459b", "6c16d9be", "6c33be81", "6caaf087", "6cad9776", "6d0c8d58", "6d4e908e", "6d8f5107", "6da51760", "6dae8d19", "6e6aa289", "6e85f1fe", "6eaa1614", "6f603d49", "6f938c1f", "70447557", "7060ca3f", "708c19f1", "71c264de", "7249d93c", "72ca08e8", "73bb3b54", "744520dc", "748c3316", "74b69934", "74b701a1", "74d59918", "7562f522", "75aadb2b", "75aeb98d", "7615e4c3", "762ce9e2", "76b03e00", "76bb65d4", "77134fde", "77533ce6", "77d6cedc", "77ec84bf", "7806be00", "78101fea", "7929845c", "79335dd0", "79abd6ac", "7a05b181", "7a102f5a", "7a7723af", "7aa4159b", "7aa7457d", "7ab33e9a", "7b32ae69", "7bfeaddc", "7c0a59dd", "7cdaead8", "7cff383c", "7df61b2b", "7eac4cb6", "7ec207f4", "7ec441d2", "7ee5579a", "7ef80706", "7f44bd4f", "7f55b2eb", "7fd6cb15", "8057d95a", "80f335e7", "811545c7", "818add8c", "8196923e", "81a23388", "827e5ac3", "82a2b492", "82ac0fec", "831c39df", "832013f0", "837979b7", "839ecbb5", "83ef1489", "841fcf75", "8422a19c", "84283d5c", "84cd7a1f", "84f2abcc", "850c214a", "85151620", "852e5bb0", "85400adb", "856063aa", "856d8874", "85782353", "86810a4b", "87871bdd", "880496c9", "880e4655", "8815b784", "883cd3c5", "884111a7", "888f2b20", "8897cb33", "88e89fb5", "89915324", "89fc7215", "8a5f2256", "8a8fecbe", "8acbc2f0", "8b10dc8e", "8b461e41", "8ba29efe", "8bed51db", "8cb106cb", "8cc18da1", "8ceea807", "8d3a1568", "8d9cb550", "8e7992a5", "8eb28145", "8ec7b981", "8f58458b", "8fb08080", "8fb42a5b", "8fd51504", "8fd861d6", "90546ca3", "908d8d94", "90a84b27", "90bf4cb0", "9113a3fb", "91b08463", "91fee085", "926b5ac8", "92896069", "92a964af", "92ae8a23", "933c3d3d", "93592479", "939c9cd7", "939d1771", "941f00c1", "94312707", "9469f488", "9496531f", "94a1b87a", "94da6fe0", "95aa7e5d", "96461f4b", "97735188", "978099c0", "97839df2", "97c1b83b", "97c7f421", "97e463a1", "97eed271", "9824168b", "985d2ee1", "985eef86", "98f29260", "991077e7", "99679828", "99877697", "99913995", "9a290818", "9a722717", "9a785c63", "9bdf5879", "9beaa272", "9c1b31e9", "9c278419", "9c300427", "9c84eb90", "9cb81055", "9ccb3e43", "9d1b9d02", "9d2b7c6f", "9d914d6c", "9df77198", "9e67102d", "9e821e2a", "9ecbf4ce", "9edb8ee6", "9ef4f937", "9f1b686f", "9f713ab6", "9ff1c0ab", "a057681b", "a057ca00", "a0baf7d9", "a0ee4cd3", "a1168378", "a11d0b75", "a1cc14ec", "a21c750e", "a24d488c", "a2932cf9", "a2bf604e", "a3a06e5d", "a3af2272", "a3cb33fc", "a464d5eb", "a4f219ff", "a5402d82", "a60b85ca", "a65dcd04", "a6ae54de", "a6ba5aa7", "a6d52dcf", "a75ab234", "a78c09cf", "a7aa1ee3", "a882918d", "a89bc3a5", "a8a4c467", "a8fe3967", "a8ff0732", "a91131f3", "a923eb2a", "a949d811", "a963cc6b", "aa51ee2a", "aa72728e", "aaade96e", "aab84cf6", "ab1ec06e", "ab57ab2a", "ab600a5a", "ab85f21d", "aba3b20f", "abb37351", "abfb5538", "ac66c153", "acc17827", "acdf1316", "acee126a", "ad00fd9c", "ad34cca3", "ad3654b0", "ad5b2105", "ad709eaa", "ae8220b0", "ae901f36", "aec9fe1a", "aee881d1", "af5a2dce", "af6b7b3b", "af9d3e13", "b00d07bd", "b0168cd8", "b0282860", "b170a4f6", "b1802f1a", "b1877aea", "b1a60089", "b1aaba9b", "b1d1c246", "b1e27d99", "b22aedb0", "b2422411", "b2634a2d", "b286e711", "b2d5b339", "b310c32c", "b33edc07", "b36fe2b2", "b3895ea3", "b3fddbdc", "b4a1a7cd", "b5085a15", "b5985437", "b602eff2", "b64fee9a", "b704b5f5", "b7ff634b", "b8799fb2", "b8ac8181", "b8ed121d", "b8f3b66a", "b8f4b27e", "b9bd6a2c", "ba264484", "ba2b889c", "ba73188f", "baaf6e7e", "bacbef75", "bb55b5ea", "bb6ba964", "bc877aa2", "bce34932", "bd03763c", "bde89c53", "bde8c66f", "be037bdc", "be930f60", "bea24435", "bee7ae91", "bf8a9b74", "bfd6cf8a", "c022a529", "c045776c", "c04c5691", "c07364a2", "c0b3ff81", "c0ecffca", "c1198396", "c11ec533", "c129e472", "c1f119ae", "c24d12d5", "c2901674", "c2b0564e", "c2caed92", "c3197413", "c35affcb", "c383ccbd", "c384142b", "c4245e41", "c4a3a2b2", "c50e628d", "c51293a3", "c57e3157", "c588b1c0", "c58cff2c", "c5eb02fc", "c60c2a1d", "c62ad496", "c64cc953", "c6a195ad", "c6efdab0", "c6f23e8a", "c79d63db", "c7ac2503", "c8902f67", "c896e92b", "c912e607", "c9eb7e27", "ca57f53a", "caba8d25", "cb1f03dd", "cb3e979b", "cb4a5db2", "cb5cdacf", "cbfe613b", "cc02e608", "cc3a1520", "cc9b5d7c", "cd46a648", "cd46e3b7", "cd8d7e7f", "cf6dedde", "cf6f200e", "cf7d45f5", "cfe8f14d", "cffe3f7f", "d0009f04", "d01ffe0e", "d06212b0", "d0dfad88", "d108bfb1", "d13cf05d", "d159a697", "d1a73c68", "d1c2f02c", "d1f47392", "d286b65c", "d2b44f33", "d2e1c84f", "d32ad664", "d34dcebf", "d404a2cb", "d4bdb847", "d4f00dcb", "d52fd631", "d54e92d7", "d58f079a", "d5f7191d", "d6be8d41", "d6de9423", "d6e966d5", "d768875e", "d7d96c52", "d8216c6b", "d83101af", "d8fbb9ce", "d917d226", "d9b4f350", "d9b64fd5", "da13408c", "da4ea7cf", "da5a475c", "da62226e", "dac3accf", "db571589", "dc7a2032", "dc99bf40", "dcbc5b5a", "dd35e13d", "dd6280a2", "dd8ae5f9", "dd95c8e0", "dde2d9b3", "ddf1e39a", "de287ed1", "deb1b643", "dee6e870", "df150bef", "e06e792e", "e0c7bdb7", "e0cb31d4", "e0e8730e", "e1549625", "e185c41a", "e1f7fb03", "e20ded12", "e274e202", "e27e576f", "e288706b", "e2aa2357", "e2e1cefe", "e2f27c5a", "e33a7168", "e33edac2", "e49adfff", "e55e2ae1", "e6342d87", "e66ef5e8", "e6797ef1", "e6a0cfaf", "e6ea7792", "e77d423e", "e8041dc8", "e83a890b", "e8c1aed5", "e910b065", "e944d41e", "ea17ece9", "ea36f302", "ead25409", "eae83e4e", "eaf1d829", "eb0fcce8", "eb29aa09", "eb6165ae", "eb755d34", "ec06cd3a", "ec5c1549", "ec61312d", "ece022b9", "ece8afbe", "ed06b0bb", "ed33273e", "ed3f45d1", "ed44b1df", "ed61648e", "ed84afc1", "ee8edd23", "eea31fc4", "eeac4c69", "eecca4f5", "ef593e80", "ef681b77", "efea18fc", "efff8f06", "f04e54b7", "f07b0093", "f0982478", "f0c9870d", "f0f1a450", "f104b936", "f10f0517", "f117f7ee", "f172346e", "f1863c9f", "f21bad90", "f26623fd", "f26afa52", "f2f2a666", "f352a5bd", "f3b54633", "f3da0cb1", "f4b4adee", "f4d6d30f", "f515ec28", "f62f579b", "f67f3170", "f6d7eeb3", "f6ea90c2", "f7284b9f", "f7396217", "f8059bbe", "f8350fed", "f8a269a2", "f8bb148a", "f8db358d", "f974ad73", "f9c9cc32", "fa26ef5f", "faa392a6", "fab95eeb", "fafea3d6", "fb3a51ed", "fb3fb3e2", "fb96824b", "fbb2d71d", "fc1ba91d", "fc3160d3", "fcaaded2", "fccd4d38", "fd0e817c", "fd49b1e4", "fee1c70a", "ff6769e6", "fff3cc45"]);
+document.getElementById("ver").textContent="（版 8）";
+/* ---------- content: all original sample material written for this app (fictional studies) ---------- */
+const FIELDS={sleep:"睡眠",rehab:"リハビリ",nurse:"看護",all:"共通"};
+const WHO={C:{n:"座長",v:"glassy"},Q:{n:"質問者",v:"rounded"},P:{n:"発表者",v:"buttery"}};
+
+/* 質疑応答の聞き取り: lines [who,en,ja] */
+const CLIPS=[
+{id:"c1",field:"sleep",type:"確認の質問",title:"短時間睡眠の定義を確かめる",lines:[
+["C","Thank you very much. We have time for a few questions. Yes, please go ahead.","ありがとうございました。質問の時間が少しあります。はい、どうぞ。"],
+["Q","Thank you for a very interesting talk. I just want to make sure I understood your definition of short sleep. Was it based on self-report or on actigraphy?","とても興味深い発表をありがとうございました。短時間睡眠の定義を正しく理解できたか確認したいのですが、自己申告に基づくものですか、それともアクチグラフィですか。"],
+["P","Thank you for the question. It was based on actigraphy, not self-report. We defined short sleep as a total sleep time of less than six hours, averaged over seven nights. We chose six hours because it is the cutoff most often used in previous studies, so our results can be compared with theirs.","ご質問ありがとうございます。自己申告ではなくアクチグラフィに基づいています。7晩の平均総睡眠時間が6時間未満を短時間睡眠と定義しました。6時間にしたのは先行研究で最もよく使われる基準で、結果を比較できるからです。"],
+["P","However, actigraphy tends to overestimate sleep compared with polysomnography, so some participants may have been misclassified. To check this, we repeated the analysis with a cutoff of five and a half hours, and the results were similar. Still, measurement error is a limitation, and we did not collect self-reported sleep, so we cannot compare the two methods in our data.","ただし、アクチグラフィは睡眠ポリグラフ検査に比べて睡眠を多めに見積もる傾向があるため、一部の参加者が誤分類された可能性があります。確認のため基準を5時間半にして解析し直したところ、結果は同様でした。それでも測定誤差は限界であり、自己申告の睡眠は集めていないので、私たちのデータで2つの方法を比べることはできません。"]],
+q:{ask:"発表者の答えとして正しいのは？",opts:["アクチグラフィで定義し、基準を変えた解析でも結果は同様。ただし測定誤差は限界","自己申告で定義した","アクチグラフィは睡眠ポリグラフ検査と同じ精度なので問題ない","基準は自分たちで新しく決めた"],a:0},
+keys:["直接の答え：It was based on actigraphy, not self-report.","根拠：the cutoff most often used in previous studies（先行研究で最もよく使われる基準）","限界：actigraphy tends to overestimate sleep / may have been misclassified（誤分類の可能性）","確認：we repeated the analysis with a cutoff of ...（基準を変えて再解析＝感度分析）"]},
+{id:"c2",field:"rehab",type:"方法の質問",title:"サンプルサイズの決め方",lines:[
+["Q","I have a question about your sample. How did you decide on the sample size, and did you do a power calculation?","対象者について質問があります。サンプルサイズはどう決めましたか。検出力の計算はしましたか。"],
+["P","Yes, we did a power calculation before the study. Based on a previous trial, we assumed a moderate effect size of 0.6, with eighty percent power and a two-sided alpha of 0.05. That gave forty-five patients per group. We expected about ten percent dropout, so we enrolled fifty patients in each group.","はい、研究の前に検出力の計算をしました。先行試験をもとに中程度の効果量0.6を想定し、検出力80%、両側α=0.05としました。その結果1群45人が必要でした。約10%の脱落を見込み、各群50人を登録しました。"],
+["P","In the end, four patients dropped out of each group, so we had forty-six per group, which was enough for the primary outcome. However, the study was not powered for the secondary outcomes, so those results should be seen as exploratory.","最終的に各群4人が脱落し、1群46人となり、主要アウトカムには十分でした。ただし副次アウトカムについては検出力を確保していないので、それらの結果は探索的なものと見るべきです。"]],
+q:{ask:"発表者の答えの要点は？",opts:["事前計算で1群45人必要、脱落を見込み50人登録。副次アウトカムは探索的","検出力の計算はしていない","脱落が多く主要アウトカムも検出力不足だった","副次アウトカムも十分な検出力がある"],a:0},
+keys:["直接の答え：Yes, we did a power calculation before the study.","根拠：effect size of 0.6, eighty percent power, two-sided alpha of 0.05","脱落：We expected about ten percent dropout.","限界：not powered for the secondary outcomes → exploratory（探索的）"]},
+{id:"c3",field:"nurse",type:"一般化の質問",title:"ほかの病院にも当てはまるか",lines:[
+["Q","Do you think your findings can be generalized to other hospitals, for example, smaller community hospitals?","この結果はほかの病院、たとえば小さな地域の病院にも一般化できると思いますか。"],
+["P","That's an important question, and I think we should be careful. Our data came from one university hospital with relatively good staffing. In smaller community hospitals, staffing levels and patient characteristics may be different, so the effect could be smaller, or even larger. Also, the nurses joined the study voluntarily, so they may have been more motivated than average.","大切なご質問で、慎重であるべきだと考えます。データは比較的人員に恵まれた1つの大学病院のものです。小さな地域の病院では人員配置や患者の特徴が異なるかもしれず、効果はより小さいことも、逆に大きいこともありえます。また、看護師は自発的に研究に参加したので、平均よりも意欲が高かった可能性があります。"],
+["P","So, at this point, I cannot say that our findings apply to community hospitals. To answer that properly, we would need a multi-center study that includes community hospitals, and we are now discussing this with two hospitals in our region.","ですから現時点では、この結果が地域の病院に当てはまるとは言えません。きちんと答えるには地域の病院を含む多施設研究が必要で、現在、地域の2つの病院と相談しています。"]],
+q:{ask:"発表者はどう答えた？",opts:["単施設・自発参加の偏りがあり、現時点では当てはまるとは言えない。多施設研究を相談中","小さな病院でも同じ結果になる","地域の病院ですでに検証した","効果は必ず小さくなる"],a:0},
+keys:["直接の答え：I think we should be careful. / I cannot say that ...","根拠：one university hospital with relatively good staffing","限界：joined the study voluntarily → more motivated than average（選択バイアス）","今後：a multi-center study that includes community hospitals"]},
+{id:"c4",field:"sleep",type:"交絡の質問",title:"うつ症状で調整したか",lines:[
+["Q","Did you adjust for any confounders, such as age or depression? Depression is strongly associated with both sleep and pain.","年齢やうつなどの交絡因子で調整しましたか。うつは睡眠とも痛みとも強く関連します。"],
+["P","Yes, we did. We adjusted for age, sex, body mass index, and depressive symptoms measured with the PHQ-9 at baseline. After adjustment, the association became weaker. The coefficient went from 0.52 to 0.38, but it was still statistically significant. So depression explains part of the association, but not all of it.","はい、調整しました。年齢、性別、BMI、ベースライン時に PHQ-9 で測定した抑うつ症状で調整しました。調整後、関連は弱まりました。係数は0.52から0.38になりましたが、それでも統計的に有意でした。つまり、うつは関連の一部を説明しますが、すべてではありません。"],
+["P","However, we measured depression only once, at the start of the study, so residual confounding is still possible. And because this is an observational study, we cannot conclude that poor sleep causes pain. Measuring mood repeatedly would help in a future study.","ただし、うつは研究開始時に1回しか測っていないため、残余交絡の可能性は残ります。また観察研究なので、睡眠不良が痛みを引き起こすと結論することはできません。今後の研究では気分を繰り返し測ることが役立つと考えます。"]],
+q:{ask:"調整したあとの結果と解釈は？",opts:["関連は弱まったが有意。うつは一部を説明するが、残余交絡の可能性があり因果は言えない","関連はなくなった","調整で関連が強まり、睡眠が痛みの原因と証明された","うつでは調整していない"],a:0},
+keys:["直接の答え：Yes, we did. We adjusted for ...","根拠：The coefficient went from 0.52 to 0.38（係数が0.52→0.38）","解釈：explains part of the association, but not all of it","限界：residual confounding（残余交絡）/ we cannot conclude that ... causes ...（因果は言えない）"]},
+{id:"c5",field:"rehab",type:"臨床的意義の質問",title:"臨床的に意味のある差か",lines:[
+["Q","The difference was statistically significant, but is it clinically meaningful?","差は統計的に有意でしたが、臨床的に意味がありますか。"],
+["P","That's a fair question. The mean difference on the balance scale was four points, with a ninety-five percent confidence interval from one to seven points. The minimal clinically important difference for this scale has been reported as about five points. So the point estimate is slightly below that threshold, and the confidence interval includes both small and clinically meaningful effects.","もっともなご質問です。バランス尺度の平均差は4点で、95%信頼区間は1〜7点でした。この尺度の臨床的に意味のある最小差（MCID）は約5点と報告されています。つまり点推定値はその基準をわずかに下回り、信頼区間には小さな効果と臨床的に意味のある効果の両方が含まれます。"],
+["P","So, honestly, we cannot conclude that the difference is clinically important for the average patient. It may matter for some patients, but we would need a larger trial and a responder analysis, that is, the proportion of patients who improved by more than five points, to answer your question.","ですから正直に言うと、平均的な患者にとって臨床的に重要な差だと結論することはできません。一部の患者には意味があるかもしれませんが、お答えするには、より大きな試験とレスポンダー解析、つまり5点を超えて改善した患者の割合を見る解析が必要です。"]],
+q:{ask:"発表者の答えは？",opts:["平均差は MCID をわずかに下回り、信頼区間も広いので、臨床的に重要とは結論できない","差は MCID を大きく上回るので臨床的に重要","統計的に有意なので臨床的にも意味がある","臨床的意義は調べようがない"],a:0},
+keys:["直接の答え：we cannot conclude that the difference is clinically important","根拠：mean difference ... with a ninety-five percent confidence interval from ... to ...","比較：the minimal clinically important difference（MCID）","今後：a responder analysis（改善した患者の割合を見る解析）"]},
+{id:"c6",field:"nurse",type:"コメント＋質問",title:"業務負担への対応",lines:[
+["Q","This is more of a comment than a question. In our hospital, we tried a similar program, and the main barrier was staff workload. I'm wondering how you dealt with that.","質問というよりコメントです。私たちの病院でも似たプログラムを試しましたが、主な障壁はスタッフの業務負担でした。そちらではどう対処したのか気になります。"],
+["P","Thank you for sharing your experience. Workload was also the main barrier for us. We tried to address it in three ways. First, we kept the program short, about ten minutes per shift. Second, we built it into the existing handover, so it was not an extra task. Third, the nurse managers supported it and adjusted staffing during the first two weeks.","経験を共有していただきありがとうございます。私たちにとっても業務負担が主な障壁でした。3つの方法で対処しようとしました。1つ目に、プログラムを1勤務あたり約10分と短くしました。2つ目に、既存の申し送りに組み込み、追加の業務にならないようにしました。3つ目に、看護師長が支援し、最初の2週間は人員配置を調整しました。"],
+["P","Even so, adherence fell from about ninety percent in the first month to seventy percent in the third month, mainly on busy wards. So I don't think we solved the workload problem. We also did not measure workload directly, which is a limitation, and we would like to include it in our next study.","それでも、実施率は1か月目の約90%から3か月目には70%に下がり、特に忙しい病棟で低下しました。ですから業務負担の問題を解決できたとは考えていません。また業務量を直接測っていないことは限界であり、次の研究では含めたいと考えています。"]],
+q:{ask:"発表者の答えとして正しいのは？",opts:["3つの工夫をしたが、実施率は90%→70%に低下し、負担の問題は未解決と認めた","工夫により負担の問題は完全に解決した","業務負担は問題にならなかった","業務量を直接測定して効果を示した"],a:0},
+keys:["構成：We tried to address it in three ways. First, ... Second, ... Third, ...","根拠：adherence fell from about ninety percent ... to seventy percent","正直さ：I don't think we solved the workload problem.","限界と今後：We did not measure workload directly ... include it in our next study"]},
+{id:"c7",field:"rehab",type:"聞き返す",title:"質問を聞き取れなかったとき",lines:[
+["Q","Why did you choose a cutoff of eighty percent for adherence?","アドヒアランスの基準を80%にしたのはなぜですか。"],
+["P","I'm sorry, I didn't quite catch that. Could you repeat the question, please?","すみません、よく聞き取れませんでした。もう一度質問していただけますか。"],
+["Q","Sure. Why did you choose eighty percent as the cutoff for adherence?","はい。アドヒアランスの基準として80%を選んだのはなぜですか。"],
+["P","I see, thank you. We chose eighty percent because it is the cutoff most commonly used in previous studies of home exercise programs, so our results can be compared with theirs. But I admit that any cutoff is somewhat arbitrary.","わかりました、ありがとうございます。80%は自宅運動プログラムの先行研究で最もよく使われる基準で、結果を比較できるので選びました。ただし、どの基準もある程度恣意的であることは認めます。"],
+["P","So we also analyzed adherence as a continuous variable, and the results were in the same direction. One more limitation is that adherence was based on self-reported exercise diaries, so it may be overestimated.","そこで、アドヒアランスを連続変数としても解析し、結果は同じ方向でした。もう一つの限界は、アドヒアランスが自己申告の運動日誌に基づくため、多めに見積もられている可能性があることです。"]],
+q:{ask:"80%を選んだ理由と、その弱点への対応は？",opts:["先行研究で最も使われ比較できるから。恣意性を認め、連続変数でも解析した","患者が希望したから","統計的に最も有意になる値を選んだ","ガイドラインで決まっているので弱点はない"],a:0},
+keys:["聞き返し：I didn't quite catch that. Could you repeat the question, please?","根拠：most commonly used in previous studies → can be compared","弱点を認める：I admit that any cutoff is somewhat arbitrary.","対応と限界：analyzed ... as a continuous variable / self-reported → may be overestimated"]},
+{id:"c8",field:"sleep",type:"今後の研究",title:"次の研究計画",lines:[
+["Q","What is your next step? Are you planning an intervention study?","次の段階は何ですか。介入研究を計画していますか。"],
+["P","Yes, but step by step. Our current study is observational, so it shows an association, not a causal effect. Before a full trial, we are planning a pilot randomized controlled trial of a sleep hygiene program for nurses on night shifts. The main purpose is to check feasibility, such as recruitment, adherence, and dropout.","はい、ただし段階的に進めます。今回の研究は観察研究なので、示しているのは関連であって因果効果ではありません。本格的な試験の前に、夜勤の看護師を対象とした睡眠衛生プログラムのパイロットランダム化比較試験を計画しています。主な目的は、募集、実施率、脱落といった実施可能性の確認です。"],
+["P","If it is feasible, we will run a larger trial with next-day fatigue as the primary outcome. We will use the data from the pilot to calculate the sample size.","実施可能であれば、翌日の疲労を主要アウトカムとする、より大きな試験を行います。サンプルサイズの計算にはパイロットのデータを使います。"]],
+q:{ask:"計画している研究は？",opts:["まず実施可能性を確かめるパイロットRCT、その後に本試験","すぐに大規模なRCTを行う","観察研究で因果が示されたので介入は不要","アンケート調査のみ"],a:0},
+keys:["直接の答え：Yes, but step by step.","根拠：observational → an association, not a causal effect","計画：a pilot randomized controlled trial / to check feasibility（実施可能性）","今後：use the data from the pilot to calculate the sample size"]},
+{id:"c13",field:"sleep",type:"介入の説明",title:"計画中の介入を説明する",lines:[
+["Q","Thank you. Could you tell me more about the intervention you are planning?","ありがとうございます。計画している介入についてもう少し教えていただけますか。"],
+["P","Sure. The intervention we are considering is to change the timing of physical activity. Specifically, participants would exercise at the same time every day, in the late afternoon or early evening. We expect that this will make their sleep more regular.","はい。いま考えている介入は、身体活動の時間帯を操作することです。具体的には、参加者に毎日同じ時間、夕方から夜の早い時間に運動してもらいます。これによって睡眠がより規則的になると期待しています。"],
+["P","The idea is based on a physiological mechanism. When we exercise, our body temperature rises. Then, as the body temperature falls after exercise, sleep pressure is thought to increase. If people exercise at the same time every day, this fall in temperature should come at a similar time every night, which may help them fall asleep at a more regular time.","この考えは生理学的メカニズムに基づいています。運動をすると体温が上がります。そして運動後に体温が下がるときに、睡眠圧が高まるとされています。毎日同じ時間に運動すれば、この体温の低下も毎晩同じような時間に起こるので、より規則的な時間に眠りにつきやすくなるかもしれません。"],
+["P","However, I should be clear that this mechanism is still a hypothesis. We did not measure body temperature in our current study, and exercise too close to bedtime may actually make it harder to fall asleep. So, in the pilot study, we plan to measure core body temperature and sleep regularity, and compare different exercise times, before we start a full trial.","ただし、このメカニズムはまだ仮説であることをはっきりお伝えしておきます。今回の研究では体温を測定していませんし、就寝直前の運動はかえって寝つきを悪くする可能性もあります。そこでパイロット研究では、本格的な試験を始める前に、深部体温と睡眠の規則性を測定し、運動の時間帯をいくつか比較する予定です。"]],
+q:{ask:"発表者が説明した介入と、その根拠は？",opts:["運動する時間帯を毎日そろえる。運動後に体温が下がるとき睡眠圧が高まるという仮説に基づくが、まだ検証が必要","運動の量を増やして疲れさせ、睡眠時間を延ばす","就寝直前に激しい運動をして体温を上げ続ける","体温の低下で睡眠が規則的になることは今回の研究で証明済み"],a:0},
+keys:["直接の答え：The intervention we are considering is to change the timing of physical activity.","根拠（機序）：body temperature rises → as it falls, sleep pressure is thought to increase","限界：this mechanism is still a hypothesis / We did not measure body temperature","今後：measure core body temperature and sleep regularity / compare different exercise times"]},
+{id:"c9",field:"nurse",type:"データにない質問",title:"答えられないときの答え方",lines:[
+["Q","Did you look at differences between day-shift and night-shift nurses?","日勤と夜勤の看護師の違いは見ましたか。"],
+["P","That's an interesting question. Unfortunately, we didn't collect data on each nurse's main shift type, so I can't answer it directly, and I don't want to speculate. What we did record was the number of night shifts per month. When we added it to the model, the main result did not change.","興味深いご質問です。残念ながら各看護師の主な勤務形態のデータは集めていないので、直接はお答えできませんし、推測で答えることは控えたいと思います。記録していたのは月あたりの夜勤回数です。それをモデルに加えても、主な結果は変わりませんでした。"],
+["P","But that is not the same as comparing day-shift and night-shift nurses, so it is a limitation of our study. I think it is worth examining in a future study.","しかしそれは日勤と夜勤の看護師を比べることとは同じではないので、この研究の限界です。今後の研究で調べる価値があると考えます。"]],
+q:{ask:"発表者の答えは？",opts:["直接のデータはなく推測しない。夜勤回数で調整しても結果は同じだが、直接比較ではなく限界","日勤の方が差が大きかった","夜勤の方が差が大きかった","違いはなかったと断言した"],a:0},
+keys:["直接の答え：I can't answer it directly, and I don't want to speculate.","わかる範囲：What we did record was ... / the main result did not change","限界：that is not the same as comparing ...","今後：worth examining in a future study"]},
+{id:"c10",field:"rehab",type:"ポスター会場",title:"ポスターの要約を頼まれる",lines:[
+["Q","Hi. Could you give me a quick summary of your poster?","こんにちは。ポスターを手短に要約していただけますか。"],
+["P","Sure. In short, among older patients after hip fracture surgery, those who started walking within twenty-four hours had a greater improvement in motor function at discharge, about five points on the FIM motor score. Their hospital stay was also about six days shorter.","はい。要するに、大腿骨近位部骨折の手術を受けた高齢患者のうち、24時間以内に歩き始めた患者は退院時の運動機能の改善が大きく、FIM 運動項目で約5点でした。在院日数も約6日短くなりました。"],
+["Q","Interesting. Was that a randomized study?","面白いですね。それはランダム化研究ですか。"],
+["P","No, it was a retrospective cohort study from one hospital. To reduce confounding, we used propensity score matching, and the groups were well balanced after matching. But we could not adjust for unmeasured factors, such as motivation or how unwell patients felt on the first day. Patients who could walk early may simply have been healthier. So this is an association, and a randomized trial is needed to confirm it.","いいえ、1つの病院の後ろ向きコホート研究です。交絡を減らすため傾向スコアマッチングを使い、マッチング後の両群はよくそろっていました。しかし、意欲や初日の体調の悪さといった測定していない要因は調整できませんでした。早く歩けた患者は単にもともと元気だった可能性があります。ですからこれは関連であり、確かめるにはランダム化試験が必要です。"]],
+q:{ask:"研究デザインと結果の解釈は？",opts:["後ろ向きコホート。未測定の交絡が残るので関連にとどまり、RCTが必要","ランダム化比較試験で因果が示された","傾向スコアですべての交絡を除けたので因果と言える","横断研究"],a:0},
+keys:["要約：In short, ... （数字を入れて短く）","直接の答え：No, it was a retrospective cohort study.","限界：unmeasured factors / may simply have been healthier（逆の説明の可能性）","結論：this is an association, and a randomized trial is needed"]},
+{id:"c11",field:"sleep",type:"ポスター会場",title:"図の軸を聞かれる",lines:[
+["Q","What does this figure show? What's on the y-axis?","この図は何を示していますか。縦軸は何ですか。"],
+["P","The y-axis shows next-day fatigue on a zero-to-ten scale. The x-axis shows how much shorter or longer each nurse slept than their own usual average. Each dot is one nurse-day, and the line is the estimate from the mixed model.","縦軸は0〜10の尺度での翌日の疲労です。横軸は各看護師が自分のふだんの平均よりどれだけ短く、または長く眠ったかを示します。点1つが看護師1人の1日分で、線は混合モデルによる推定です。"],
+["P","As you can see, fatigue goes up when sleep is shorter than usual, by about 0.4 points for each hour of lost sleep. Most of the dots are between minus two and plus two hours, so the estimate is less precise outside that range.","ご覧のとおり、睡眠がいつもより短いと疲労が上がり、睡眠が1時間減るごとに約0.4点上がります。ほとんどの点はマイナス2時間からプラス2時間の間にあるので、その範囲の外では推定の精度が下がります。"]],
+q:{ask:"横軸が示すものは？",opts:["各看護師のふだんの平均と比べた睡眠時間の差","翌日の疲労","看護師の年齢","勤務の回数"],a:0},
+keys:["軸の説明：The y-axis shows ... The x-axis shows ...","点と線：Each dot is one nurse-day / the line is the estimate","結果：about 0.4 points for each hour of lost sleep","限界：less precise outside that range（データが少ない範囲は精度が低い）"]},
+{id:"c12",field:"nurse",type:"座長のまとめ",title:"時間切れの進行",lines:[
+["C","We're running out of time, so let's take one last question. Please keep it short.","時間がなくなってきたので、最後の質問にします。手短にお願いします。"],
+["Q","Thank you. Very briefly, how long did the interviews last, and how did you decide on the number of participants?","ありがとうございます。ごく手短に、インタビューの時間と、参加者数をどう決めたかを教えてください。"],
+["P","Each interview lasted about forty minutes, ranging from twenty-five to sixty. We continued until no new themes appeared, which was after the sixteenth interview, and we did two more to confirm it. So we had eighteen nurses in total.","各インタビューは約40分で、25〜60分の幅がありました。新しいテーマが出なくなるまで続け、それは16人目の後でした。確認のためにさらに2人行い、合計18人になりました。"],
+["C","Thank you. If you have more questions, please talk to the speaker after the session.","ありがとうございました。さらに質問がある方は、セッションのあとで演者にお声がけください。"]],
+q:{ask:"参加者数の決め方は？",opts:["新しいテーマが出なくなるまで続け、確認に2人追加して18人","最初から18人と決めていた","検出力の計算で決めた","集まった人を全員入れた"],a:0},
+keys:["座長：We're running out of time. / one last question","2つの質問に順に答える：how long ... / how did you decide ...","根拠：until no new themes appeared（データ飽和）","after the session（セッションのあと）"]}
+];
+
+/* ポスター: sections [label, [[en,ja],...]] ; gl: glossary */
+const POSTERS=[
+{id:"p1",field:"sleep",title:"Night-to-Night Sleep Variability and Next-Day Fatigue in Nurses on Rotating Shifts",ja:"交代勤務看護師における夜ごとの睡眠変動と翌日の疲労",design:"前向き観察研究",
+sec:[
+["Background",[["Rotating shift work disrupts the sleep of many hospital nurses.","交代勤務は多くの病院看護師の睡眠を乱す。"],["Most studies have assessed average sleep, not night-to-night variability.","多くの研究は平均の睡眠を評価しており、夜ごとの変動は見ていない。"]]],
+["Aim",[["To examine whether night-to-night sleep variability is associated with next-day fatigue.","夜ごとの睡眠の変動が翌日の疲労と関連するかを調べること。"]]],
+["Methods",[["Design: prospective observational study","デザイン：前向き観察研究"],["Participants: 48 nurses on rotating shifts (mean age 31.4 ± 6.2 y; 85% female)","参加者：交代勤務の看護師48名（平均年齢31.4±6.2歳、女性85%）"],["Sleep: wrist actigraphy for 14 consecutive days","睡眠：手首のアクチグラフィで14日間連続測定"],["Fatigue: 0–10 numerical rating scale, rated every morning","疲労：0〜10の数値評価スケールで毎朝評価"],["Analysis: linear mixed-effects models adjusted for age, shift type, and caffeine intake","解析：年齢・勤務形態・カフェイン摂取で調整した線形混合効果モデル"]]],
+["Results",[["A total of 612 nurse-days were analyzed.","合計612人日を解析した。"],["Shorter sleep than usual was associated with higher fatigue the next day (β = −0.42 per hour; 95% CI −0.58 to −0.26; p < .001).","いつもより短い睡眠は翌日の疲労の高さと関連した（1時間あたりβ=−0.42、95%信頼区間 −0.58〜−0.26、p<.001）。"],["Greater variability in sleep timing was associated with higher mean fatigue.","睡眠の時間帯のばらつきが大きいほど、平均の疲労が高かった。"],["No significant association was found for sleep efficiency.","睡眠効率には有意な関連は見られなかった。"],["Fig. 1. Next-day fatigue by sleep duration relative to each nurse's own average. Error bars = 95% CI.","図1．各看護師自身の平均と比べた睡眠時間ごとの翌日の疲労。エラーバー＝95%信頼区間。"]]],
+["Conclusions",[["Nights of shorter-than-usual sleep were followed by more fatigue.","いつもより短く眠った夜の翌日は、疲労が強かった。"],["Regular sleep timing may help reduce fatigue in shift-working nurses.","規則的な睡眠の時間帯は、交代勤務看護師の疲労軽減に役立つかもしれない。"]]],
+["Limitations",[["Single hospital; causality cannot be inferred.","単一病院であり、因果関係は推論できない。"]]]],
+qs:[{ask:"この研究で疲労はどう測った？",opts:["毎朝0〜10の数値で評価","週1回の質問票","アクチグラフィ","面接"],a:0},
+{ask:"β = −0.42 per hour の意味に最も近いのは？",opts:["睡眠がいつもより1時間長いと翌日の疲労が約0.42点低い","疲労が1点上がると睡眠が0.42時間減る","42%の看護師が疲れていた","睡眠効率が0.42下がった"],a:0},
+{ask:"関連が見られなかったのは？",opts:["睡眠効率","睡眠時間","睡眠の時間帯のばらつき","すべて関連があった"],a:0}]},
+{id:"p2",field:"rehab",title:"Early Mobilization and Functional Recovery After Hip Fracture Surgery: A Retrospective Cohort Study",ja:"大腿骨近位部骨折術後の早期離床と機能回復：後ろ向きコホート研究",design:"後ろ向きコホート研究",
+sec:[
+["Background",[["Hip fracture is a leading cause of disability in older adults.","大腿骨近位部骨折は高齢者の障害の主な原因である。"],["Early mobilization is recommended, but its effect on function at discharge is unclear.","早期離床は推奨されているが、退院時の機能への効果ははっきりしない。"]]],
+["Objective",[["To compare functional recovery between patients mobilized within 24 h and those mobilized later.","術後24時間以内に離床した患者と、それより遅く離床した患者の機能回復を比較すること。"]]],
+["Methods",[["Retrospective cohort; single rehabilitation hospital, 2020–2024","後ろ向きコホート；単一のリハビリテーション病院、2020〜2024年"],["Inclusion: age ≥ 65 y, surgical repair of hip fracture","選択基準：65歳以上、大腿骨近位部骨折の手術"],["Exclusion: unable to walk before the fracture; severe dementia","除外基準：骨折前に歩行不能、重度の認知症"],["Exposure: first mobilization ≤ 24 h vs. > 24 h after surgery","曝露：術後24時間以内の初回離床 対 24時間超"],["Primary outcome: change in FIM motor score from admission to discharge","主要アウトカム：入院から退院までの FIM 運動項目得点の変化"],["Propensity score matching was used to reduce confounding.","交絡を減らすために傾向スコアマッチングを用いた。"]]],
+["Results",[["After matching, 156 pairs were included.","マッチング後、156組を対象とした。"],["The early group showed a greater FIM motor gain (mean difference 4.8 points; 95% CI 2.1–7.5).","早期群の方が FIM 運動項目の改善が大きかった（平均差4.8点、95%信頼区間2.1〜7.5）。"],["Length of stay was 6 days shorter in the early group.","在院日数は早期群で6日短かった。"],["Adverse events did not differ between groups.","有害事象は群間で差がなかった。"],["Table 1. Baseline characteristics after matching (SMD < 0.1 for all variables).","表1．マッチング後のベースライン特性（全変数で標準化平均差<0.1）。"]]],
+["Conclusion",[["Mobilization within 24 h was associated with better functional recovery.","24時間以内の離床はより良い機能回復と関連した。"],["Randomized trials are needed to confirm these findings.","この結果を確かめるにはランダム化試験が必要である。"]]]],
+qs:[{ask:"主要アウトカムは？",opts:["FIM 運動項目得点の変化","在院日数","有害事象","歩行速度"],a:0},
+{ask:"Exclusion に当てはまる患者は？",opts:["骨折前から歩けなかった患者","70歳の患者","手術を受けた患者","2021年に入院した患者"],a:0},
+{ask:"結論の書き方で正しいのは？",opts:["早期離床は良い回復と「関連した」（因果は未確定）","早期離床が回復を「引き起こした」と証明した","効果はなかった","RCTで確かめ済み"],a:0}]},
+{id:"p3",field:"nurse",title:"Nurses' Perceptions of Barriers to Sleep Promotion for Inpatients: A Mixed-Methods Study",ja:"入院患者の睡眠促進の障壁に対する看護師の認識：混合研究法",design:"混合研究法",
+sec:[
+["Background",[["Inpatients often sleep poorly because of noise, light, and nighttime care.","入院患者は騒音・光・夜間のケアのためによく眠れないことが多い。"],["Little is known about how nurses perceive barriers to sleep promotion.","看護師が睡眠促進の障壁をどう認識しているかはほとんど知られていない。"]]],
+["Purpose",[["To explore nurses' perceived barriers and facilitators to promoting inpatient sleep.","入院患者の睡眠促進について、看護師が認識する障壁と促進要因を探索すること。"]]],
+["Methods",[["Phase 1: online survey of 210 ward nurses (response rate 68%)","第1段階：病棟看護師210名へのオンライン調査（回答率68%）"],["Phase 2: semi-structured interviews with 18 nurses","第2段階：看護師18名への半構造化面接"],["Qualitative data were analyzed using thematic analysis.","質的データはテーマ分析で分析した。"]]],
+["Results",[["Most nurses (82%) agreed that sleep is important for recovery.","ほとんどの看護師（82%）が睡眠は回復に重要だと同意した。"],["However, only 27% reported using a sleep protocol.","しかし、睡眠のプロトコルを使っていると答えたのは27%だけだった。"],["Three themes emerged: (1) competing priorities, (2) ward environment, (3) lack of training.","3つのテーマが抽出された：(1) 優先度の競合、(2) 病棟環境、(3) 研修の不足。"],["\"We know noise is a problem, but vital signs come first.\" (Nurse, 7 years' experience)","「騒音が問題なのはわかっているけれど、バイタルサインが先です」（看護師、経験7年）"]]],
+["Conclusion",[["Despite positive attitudes, sleep promotion is limited by workload and the ward environment.","前向きな態度にもかかわらず、睡眠促進は業務量と病棟環境によって制限されている。"],["Ward-level protocols and staff education are recommended.","病棟単位のプロトコルとスタッフ教育が推奨される。"]]]],
+qs:[{ask:"面接を受けた看護師は何人？",opts:["18人","210人","68人","82人"],a:0},
+{ask:"「competing priorities」に当てはまる引用は？",opts:["騒音は問題だが、バイタルサインが先","病棟が明るすぎる","研修を受けたことがない","睡眠は重要ではない"],a:0},
+{ask:"However の前後で対比されているのは？",opts:["睡眠は重要と思う82% ↔ プロトコル使用は27%","調査 ↔ 面接","看護師 ↔ 患者","騒音 ↔ 光"],a:0}]}
+];
+
+/* 頻出単語 [en, ja, cat] */
+const WCATS={qa:"質疑応答",poster:"ポスターの構成",meth:"研究方法",stat:"統計・結果",sleep:"睡眠",rehab:"リハビリ",nurse:"看護"};
+const WORDS=[
+["clarify","明確にする・はっきりさせる","qa"],["elaborate on","〜を詳しく説明する","qa"],["comment","意見・コメント","qa"],["point","論点・指摘","qa"],["concern","懸念","qa"],["assumption","仮定・前提","qa"],["rationale","根拠・理由","qa"],["justify","正当化する・理由を示す","qa"],["address","（問題に）取り組む・答える","qa"],["implication","（研究の）意味・示唆","qa"],["limitation","限界","qa"],["strength","強み","qa"],["suggestion","提案","qa"],["approach","方法・アプローチ","qa"],["bias","偏り・バイアス","qa"],["generalize","一般化する","qa"],["interpret","解釈する","qa"],["affiliation","所属","qa"],
+["background","背景","poster"],["objective","目的","poster"],["aim","目的・ねらい","poster"],["purpose","目的","poster"],["design","（研究）デザイン","poster"],["participant","参加者","poster"],["setting","（研究の）場・環境","poster"],["intervention","介入","poster"],["outcome","アウトカム・結果指標","poster"],["finding","知見・結果","poster"],["conclusion","結論","poster"],["figure","図","poster"],["table","表","poster"],["abbreviation","略語","poster"],["acknowledgment","謝辞","poster"],["axis","（グラフの）軸","poster"],
+["recruit","募集する","meth"],["enroll","登録する","meth"],["randomize","無作為に割り付ける","meth"],["retrospective","後ろ向きの","meth"],["prospective","前向きの","meth"],["cohort","コホート・集団","meth"],["cross-sectional","横断的な","meth"],["inclusion criteria","選択基準","meth"],["exclusion criteria","除外基準","meth"],["baseline","ベースライン・開始時","meth"],["follow-up","追跡（調査）","meth"],["consecutive","連続した","meth"],["eligible","適格な・条件を満たす","meth"],["informed consent","説明に基づく同意","meth"],["assess","評価する","meth"],["questionnaire","質問票","meth"],["validated","妥当性が確認された","meth"],["confounder","交絡因子","meth"],["matching","マッチング","meth"],["observational","観察の","meth"],["exposure","曝露","meth"],
+["significant","有意な","stat"],["association","関連","stat"],["correlate","相関する","stat"],["predictor","予測因子","stat"],["odds ratio","オッズ比","stat"],["confidence interval","信頼区間","stat"],["mean","平均","stat"],["median","中央値","stat"],["standard deviation","標準偏差","stat"],["effect size","効果量","stat"],["sample size","サンプルサイズ","stat"],["power","検出力","stat"],["variability","ばらつき・変動","stat"],["trend","傾向","stat"],["outlier","外れ値","stat"],["missing data","欠測データ","stat"],["regression","回帰","stat"],["adjusted","調整済みの","stat"],["difference","差","stat"],["mixed-effects model","混合効果モデル","stat"],
+["sleep onset latency","入眠潜時","sleep"],["sleep efficiency","睡眠効率","sleep"],["wake after sleep onset","中途覚醒時間（WASO）","sleep"],["total sleep time","総睡眠時間","sleep"],["actigraphy","アクチグラフィ（活動量計による睡眠推定）","sleep"],["polysomnography","睡眠ポリグラフ検査","sleep"],["insomnia","不眠症","sleep"],["circadian rhythm","概日リズム","sleep"],["daytime sleepiness","日中の眠気","sleep"],["nap","昼寝・仮眠","sleep"],["shift work","交代勤務","sleep"],["fatigue","疲労","sleep"],["sleep hygiene","睡眠衛生","sleep"],["sleep pressure","睡眠圧","sleep"],["core body temperature","深部体温","sleep"],["sleep regularity","睡眠の規則性","sleep"],
+["mobilization","離床・可動化","rehab"],["functional recovery","機能回復","rehab"],["gait","歩行","rehab"],["balance","バランス","rehab"],["range of motion","関節可動域","rehab"],["muscle strength","筋力","rehab"],["activities of daily living","日常生活動作（ADL）","rehab"],["discharge","退院","rehab"],["length of stay","在院日数","rehab"],["fall","転倒","rehab"],["frailty","フレイル","rehab"],["adherence","アドヒアランス・遵守","rehab"],["disability","障害","rehab"],["adverse event","有害事象","rehab"],
+["ward","病棟","nurse"],["inpatient","入院患者","nurse"],["caregiver","介護者","nurse"],["workload","業務量・業務負担","nurse"],["burnout","燃え尽き","nurse"],["patient safety","患者安全","nurse"],["protocol","プロトコル・手順","nurse"],["staff education","スタッフ教育","nurse"],["qualitative","質的な","nurse"],["theme","テーマ","nurse"],["perception","認識","nurse"],["facilitator","促進要因","nurse"],["barrier","障壁","nurse"],["handover","申し送り","nurse"],["vital signs","バイタルサイン","nurse"]
+];
+
+/* 頻出イディオム・定型表現 [en, ja, exEn, exJa] */
+const IDIOMS=[
+["Thank you for your question.","ご質問ありがとうございます。","Thank you for your question. That's an important point.","ご質問ありがとうございます。大切な点です。"],
+["That's a good point.","よいご指摘です。","That's a good point. We didn't consider that.","よいご指摘です。それは考慮していませんでした。"],
+["I'm wondering if ...","〜かどうか気になっています（丁寧な質問）","I'm wondering if you measured daytime sleepiness.","日中の眠気を測ったかどうかお聞きしたいです。"],
+["Could you elaborate on ...?","〜について詳しく説明していただけますか","Could you elaborate on the intervention?","介入について詳しく説明していただけますか。"],
+["in terms of ...","〜の点で","In terms of cost, the program was very cheap.","費用の点では、そのプログラムはとても安価でした。"],
+["with respect to ...","〜に関して","With respect to adherence, about 80% completed the program.","アドヒアランスに関しては、約8割がプログラムを完了しました。"],
+["take ... into account","〜を考慮する","We took baseline function into account.","ベースラインの機能を考慮しました。"],
+["be associated with ...","〜と関連する","Short sleep was associated with higher fatigue.","短い睡眠は高い疲労と関連しました。"],
+["compared with ...","〜と比べて","Compared with the control group, the intervention group walked faster.","対照群と比べて、介入群は速く歩きました。"],
+["account for ...","〜を説明する・〜の原因となる","Age may account for the difference.","年齢がその差を説明しているかもしれません。"],
+["rule out ...","〜を除外する・否定する","We cannot rule out the effect of medication.","薬の影響は否定できません。"],
+["point out ...","〜を指摘する","As you pointed out, the sample was small.","ご指摘のとおり、サンプルは小さかったです。"],
+["carry out ...","〜を実施する","We carried out interviews with 18 nurses.","看護師18人に面接を実施しました。"],
+["drop out","脱落する","Five patients dropped out during follow-up.","追跡中に5人の患者が脱落しました。"],
+["in line with ...","〜と一致して","This is in line with previous studies.","これは先行研究と一致しています。"],
+["consistent with ...","〜と一致する","Our results are consistent with the guideline.","私たちの結果はガイドラインと一致しています。"],
+["contrary to ...","〜に反して","Contrary to our hypothesis, naps did not affect night sleep.","仮説に反して、昼寝は夜の睡眠に影響しませんでした。"],
+["due to ...","〜のために・〜が原因で","Two patients were excluded due to missing data.","欠測データのため2人の患者を除外しました。"],
+["beyond the scope of ...","〜の範囲を超えている","That is beyond the scope of this study.","それはこの研究の範囲外です。"],
+["in other words","言い換えると","In other words, patients who slept less felt more pain.","言い換えると、睡眠が少ない患者ほど痛みを感じていました。"],
+["as far as I know","私の知る限り","As far as I know, this is the first study in Japan.","私の知る限り、日本で初めての研究です。"],
+["it depends on ...","〜による・〜次第だ","It depends on the patient's condition.","患者さんの状態によります。"],
+["on the other hand","一方で","On the other hand, sleep efficiency did not change.","一方で、睡眠効率は変わりませんでした。"],
+["focus on ...","〜に焦点を当てる","We focused on older adults after surgery.","術後の高齢者に焦点を当てました。"],
+["set out to ...","〜しようと試みる（研究の目的）","We set out to examine the effect of early mobilization.","早期離床の効果を調べようとしました。"],
+["shed light on ...","〜を明らかにする","These findings shed light on nurses' barriers.","これらの知見は看護師の障壁を明らかにします。"],
+["a growing body of evidence","増えつつある知見","A growing body of evidence suggests that sleep affects pain.","睡眠が痛みに影響することを示す知見が増えています。"],
+["follow up on ...","〜について追加で聞く・確認する","Can I follow up on your previous answer?","先ほどのお答えについて追加で質問してもよいですか。"],
+["get back to ...","〜に後で返事をする","Let me get back to you on that after the session.","その件はセッション後にお返事させてください。"],
+["move on to ...","〜に移る","Let's move on to the next question.","次の質問に移りましょう。"],
+["run out of time","時間がなくなる","We are running out of time.","時間がなくなってきました。"],
+["make sense","筋が通る・理解できる","That makes sense. Thank you.","なるほど、わかりました。ありがとうございます。"]
+];
+
+/* 頻出文法 */
+const GRAMMAR=[
+{id:"g1",name:"間接疑問（丁寧な質問）",use:"質疑",ex:"I'm wondering whether you adjusted for age.",exJa:"年齢で調整したかどうかお聞きしたいです。",hi:"whether you adjusted",exp:"質問を I'm wondering / I'd like to know / Could you tell me の後ろに入れると丁寧になります。後ろは「疑問詞・whether＋主語＋動詞」の普通の語順になります（did you adjust → you adjusted）。",
+qz:[{s:"Could you tell me how ___ the participants?",opts:["you recruited","did you recruit","recruited you","do you recruit"],a:0,why:"Could you tell me の後ろは「how＋主語＋動詞」の語順。"},{s:"I'm wondering ___ you measured daytime sleepiness.",opts:["whether","what","that","which"],a:0,why:"Yes/No で答える内容は whether（if）でつなぐ。"}]},
+{id:"g2",name:"丁寧な依頼 Could you ...?",use:"質疑",ex:"Could you repeat the question, please?",exJa:"もう一度質問していただけますか。",hi:"Could you repeat",exp:"Could you＋動詞の原形 で丁寧な依頼。聞き返しや説明の依頼で毎回使います。Would you mind ...ing? はさらに丁寧です。",
+qz:[{s:"Would you mind ___ a little more slowly?",opts:["speaking","to speak","speak","spoke"],a:0,why:"Would you mind の後ろは動名詞（-ing）。"},{s:"___ you elaborate on the intervention?",opts:["Could","Must","Should","Shall"],a:0,why:"丁寧な依頼は Could you ...?"}]},
+{id:"g3",name:"受動態（方法の説明）",use:"ポスター",ex:"Participants were recruited from three hospitals.",exJa:"参加者は3つの病院から募集された。",hi:"were recruited",exp:"方法では「誰がしたか」より「何がされたか」が大事なので be＋過去分詞 を多用します。ポスターでは be 動詞が省かれることもあります（Data collected in 2024）。",
+qz:[{s:"Sleep ___ with wrist actigraphy.",opts:["was measured","measured","was measuring","has measure"],a:0,why:"睡眠は「測られた」ので受動態。"},{s:"Qualitative data ___ using thematic analysis.",opts:["were analyzed","analyzed","were analyzing","analyze"],a:0,why:"data は「分析された」側。"}]},
+{id:"g4",name:"過去分詞の後置修飾",use:"ポスター",ex:"Patients mobilized within 24 h had better function.",exJa:"24時間以内に離床した患者は機能が良かった。",hi:"mobilized within 24 h",exp:"名詞の後ろに過去分詞（〜された）や -ing（〜している）を置いて説明を加えます。Patients mobilized ... は「離床させられた患者」。主語が長くなるので、本当の動詞（had）を見つけるのがコツです。",
+qz:[{s:"Nurses ___ in the study completed a survey.",opts:["enrolled","enrolling","enroll","were enrolled"],a:0,why:"「研究に登録された看護師」で後置の過去分詞。本当の動詞は completed。"},{s:"Patients ___ from chronic pain were excluded.",opts:["suffering","suffered","suffer","were suffering"],a:0,why:"「慢性痛に苦しんでいる患者」は能動なので -ing。"}]},
+{id:"g5",name:"関係代名詞 who / which / that",use:"両方",ex:"Nurses who worked night shifts reported more fatigue.",exJa:"夜勤をした看護師はより多くの疲労を報告した。",hi:"who worked night shifts",exp:"人には who、物には which / that を使って名詞に説明を付けます。聞き取りでは who / which の後ろが長い説明のまとまりだと意識すると理解しやすくなります。",
+qz:[{s:"Patients ___ had dementia were excluded.",opts:["who","which","whose","what"],a:0,why:"先行詞が人（patients）なので who。"},{s:"We used a scale ___ has been validated in Japanese.",opts:["that","who","what","where"],a:0,why:"先行詞が物（scale）なので that / which。"}]},
+{id:"g6",name:"比較（than / compared with）",use:"両方",ex:"The early group recovered faster than the late group.",exJa:"早期群は後期群より速く回復した。",hi:"faster than",exp:"比較級＋than、または compared with / relative to で比べます。ポスターの結果は「何と何を比べたか」を最初に確認しましょう。",
+qz:[{s:"Fatigue was ___ after nights of short sleep.",opts:["higher","high","highest","more high"],a:0,why:"比較級 higher。"},{s:"___ with the control group, the intervention group walked faster.",opts:["Compared","Comparing","Compare","To compare"],a:0,why:"Compared with ... で「〜と比べて」。"}]},
+{id:"g7",name:"推量の助動詞 may / might / could",use:"質疑",ex:"Age may explain part of the difference.",exJa:"年齢が差の一部を説明しているかもしれない。",hi:"may explain",exp:"研究者は断定を避けて may / might / could を使います。答えるときも「〜かもしれません」と控えめに言うと、データを超えた主張になりません。",
+qz:[{s:"Regular sleep timing ___ help reduce fatigue.",opts:["may","must","will surely","has to"],a:0,why:"観察研究の結論なので断定を避けて may。"},{s:"This ___ be due to the small sample size.",opts:["might","must not","shall","need"],a:0,why:"可能性を述べる might。"}]},
+{id:"g8",name:"現在完了（先行研究の紹介）",use:"ポスター",ex:"Several studies have shown that short sleep increases pain.",exJa:"いくつかの研究で、短い睡眠が痛みを増やすことが示されてきた。",hi:"have shown",exp:"have/has＋過去分詞 で「これまでに〜してきた」。Background で先行研究の流れを述べるときの定番です。自分の研究の結果は過去形で書きます。",
+qz:[{s:"Few studies ___ night-to-night variability.",opts:["have examined","examined have","has examined","examining"],a:0,why:"studies は複数なので have examined。"},{s:"In this study, sleep efficiency ___ not change.",opts:["did","has","have","does"],a:0,why:"自分の研究の結果は過去形。"}]},
+{id:"g9",name:"to 不定詞で目的を書く",use:"ポスター",ex:"To examine whether sleep variability is associated with fatigue.",exJa:"睡眠の変動が疲労と関連するかを調べること。",hi:"To examine",exp:"ポスターの Aim / Objective は主語を省き To＋動詞 だけで書くことが多いです。The aim of this study was to ... の短縮形と考えます。",
+qz:[{s:"Objective: ___ functional recovery between two groups.",opts:["To compare","Compared","Comparing of","Compare to"],a:0,why:"目的は To＋動詞の原形。"},{s:"Propensity score matching was used ___ reduce confounding.",opts:["to","for","so","by"],a:0,why:"「〜するために」の to。"}]},
+{id:"g10",name:"ポスターの省略と記号",use:"ポスター",ex:"Exposure: first mobilization ≤ 24 h vs. > 24 h after surgery",exJa:"曝露：術後24時間以内の初回離床 対 24時間超",hi:"≤ 24 h vs. > 24 h",exp:"ポスターは文ではなく名詞句で書きます。よく出る記号：n＝人数、vs.＝対、≤ 以下、≥ 以上、h＝時間、y＝歳、±＝平均±標準偏差、CI＝信頼区間、e.g.＝例えば、i.e.＝すなわち。",
+qz:[{s:"\"mean age 31.4 ± 6.2 y\" の ± 6.2 は？",opts:["標準偏差","範囲","誤差の最大値","中央値"],a:0,why:"平均 ± 標準偏差（SD）の書き方。"},{s:"\"age ≥ 65 y\" の意味は？",opts:["65歳以上","65歳未満","65歳ちょうど","65年間"],a:0,why:"≥ は以上、y は years。"}]},
+{id:"g11",name:"分詞構文（〜しながら・〜して）",use:"ポスター",ex:"Adjusting for age, the association remained significant.",exJa:"年齢で調整しても、関連は有意なままだった。",hi:"Adjusting for age",exp:"-ing / 過去分詞で始まる句が文の前後に付き、状況や条件を表します。after adjusting for ...、using ... などは方法・結果の定番です。",
+qz:[{s:"Data were analyzed ___ linear mixed-effects models.",opts:["using","used","to use","uses"],a:0,why:"「〜を使って」は using。"},{s:"___ for age and sex, the difference was 4.8 points.",opts:["After adjusting","After adjusted","Adjust","To adjusted"],a:0,why:"After adjusting for ... で「〜で調整した後」。"}]},
+{id:"g12",name:"確認・言い換え So you're asking ...",use:"質疑",ex:"So you're asking whether the results apply to younger patients.",exJa:"つまり、結果が若い患者にも当てはまるかというご質問ですね。",hi:"you're asking whether",exp:"答える前に質問を言い換えて確認すると、聞き違いを防げて考える時間も稼げます。If I understand correctly, ... / You mean ..., right? も使えます。",
+qz:[{s:"If I understand ___, you're asking about the cutoff.",opts:["correctly","correct","correction","corrected"],a:0,why:"動詞 understand を修飾するので副詞 correctly。"},{s:"So you're asking ___ we followed the patients after discharge.",opts:["whether","what","which","that"],a:0,why:"Yes/No の内容は whether。"}]}
+];
+
+/* シャドーイング用例文 [en, ja] */
+const SHADOW=[
+{id:"s1",name:"質問する",items:[
+["Thank you for your presentation. I have a question about your methods.","発表ありがとうございました。方法について質問があります。"],
+["Could you elaborate on how you measured sleep?","睡眠をどう測定したか詳しく教えていただけますか。"],
+["I'm wondering whether you adjusted for age.","年齢で調整したかどうかお聞きしたいです。"],
+["How did you recruit your participants?","参加者はどのように募集しましたか。"],
+["Did you consider any other factors that might explain the results?","結果を説明しうるほかの要因は考慮しましたか。"],
+["Do you think these findings apply to other populations?","この結果はほかの集団にも当てはまると思いますか。"],
+["Is the difference clinically meaningful?","その差は臨床的に意味がありますか。"],
+["Could you tell me more about the intervention?","介入についてもう少し教えていただけますか。"]]},
+{id:"s2",name:"答える",items:[
+["Thank you for your question.","ご質問ありがとうございます。"],
+["The intervention we are considering is to change the timing of physical activity.","いま考えている介入は、身体活動の時間帯を操作することです。"],
+["Exercise raises body temperature, and as it falls, sleep pressure is thought to increase.","運動で体温が上がり、それが下がるときに睡眠圧が高まるとされています。"],
+["This mechanism is still a hypothesis, so we plan to test it in a pilot study.","このメカニズムはまだ仮説なので、パイロット研究で検証する予定です。"],
+["Let me answer in two parts.","2つに分けてお答えします。"],
+["We adjusted for age, sex, and baseline function.","年齢、性別、ベースラインの機能で調整しました。"],
+["After adjustment, the association was weaker but still significant.","調整後、関連は弱まりましたが、それでも有意でした。"],
+["However, residual confounding is still possible.","ただし、残余交絡の可能性は残ります。"],
+["Because this is an observational study, we cannot conclude that it is causal.","観察研究なので、因果関係とは結論できません。"],
+["The difference was below the minimal clinically important difference.","その差は臨床的に意味のある最小差を下回っていました。"],
+["We didn't collect that data, so I don't want to speculate.","そのデータは集めていないので、推測で答えるのは控えます。"],
+["That is a limitation, and we plan to address it in a multi-center study.","それは限界であり、多施設研究で取り組む予定です。"],
+["I hope that answers your question.","これでお答えになっていればと思います。"]]},
+{id:"s3",name:"聞き返す・つなぐ",items:[
+["I'm sorry, could you repeat the question?","すみません、もう一度質問していただけますか。"],
+["Could you speak a little more slowly, please?","もう少しゆっくり話していただけますか。"],
+["Do you mean the first analysis or the second one?","最初の解析のことですか、それとも2つ目ですか。"],
+["If I understand correctly, you're asking about the sample size.","正しく理解していれば、サンプルサイズについてのご質問ですね。"],
+["That's a difficult question. Let me think for a moment.","難しいご質問です。少し考えさせてください。"],
+["May I answer that after the session?","セッションのあとでお答えしてもよいですか。"],
+["Could we talk about it at my poster later?","後で私のポスターのところでお話しできますか。"],
+["Thank you. I'll take that into account.","ありがとうございます。参考にさせていただきます。"]]},
+{id:"s4",name:"ポスターを説明する",items:[
+["Let me give you a quick overview of our study.","私たちの研究を手短に説明します。"],
+["We aimed to examine the effect of early mobilization on recovery.","早期離床が回復に与える効果を調べることを目的としました。"],
+["This figure shows the change in fatigue over two weeks.","この図は2週間の疲労の変化を示しています。"],
+["The x-axis shows the time, and the y-axis shows the score.","横軸は時間、縦軸は得点を示しています。"],
+["As you can see, the early group improved faster.","ご覧のとおり、早期群の方が速く改善しました。"],
+["The difference remained significant after adjustment.","調整後も差は有意なままでした。"],
+["The main limitation is that this was a single-center study.","主な限界は単施設研究であることです。"],
+["Please feel free to ask me any questions.","どうぞ気軽に質問してください。"]]},
+{id:"s5",name:"座長の言葉を聞く",items:[
+["We have time for a few questions.","質問の時間が少しあります。"],
+["Please state your name and affiliation.","お名前とご所属をおっしゃってください。"],
+["Please keep your question short.","質問は手短にお願いします。"],
+["Let's take one last question.","最後の質問にしましょう。"],
+["We're running out of time.","時間がなくなってきました。"],
+["Let's thank the speaker again.","もう一度演者に拍手をお願いします。"]]}
+];
+
+/* 内蔵辞書（オフライン）: 教材に出る語の意味 */
+const GLOSS={"raise":"上げる","close":"近い（close to＝〜の直前）","people":"人々","test":"検証する","thought":"考えられている（is thought to＝〜とされる）","timing":"時間帯・タイミング","specifically":"具体的には","considering":"検討している","evening":"夕方・晩","afternoon":"午後","physical":"身体の（physical activity＝身体活動）","activity":"活動","physiological":"生理学的な","mechanism":"メカニズム・機序","temperature":"温度・体温","rise":"上がる","fall":"下がる・落ちる（fall asleep＝寝つく）","core":"中心の（core body temperature＝深部体温）","bedtime":"就寝時刻","asleep":"眠って（fall asleep＝寝つく）","hard":"難しい（harder＝より難しい）","regularity":"規則性","pressure":"圧（sleep pressure＝睡眠圧）","expect":"期待する・見込む","idea":"考え","clear":"はっきりした（I should be clear＝はっきり言っておくと）","actually":"実際には・かえって","similar":"似た","exercise":"運動・運動する","add":"加える","admit":"認める","alpha":"有意水準α","among":"〜のうち","appear":"現れる","arbitrary":"恣意的な","assume":"想定する","become":"〜になる","became":"〜になった","build":"組み込む","built":"組み込んだ","busy":"忙しい","calculate":"計算する","causal":"因果の","check":"確認する","coefficient":"係数","confidence":"信頼（confidence interval＝信頼区間）","continue":"続ける","continuous":"連続の（continuous variable＝連続変数）","current":"今回の・現在の","diary":"日誌","diaries":"日誌（複数）","different":"異なる","direction":"方向","directly":"直接","discuss":"相談する・議論する","dropout":"脱落","eighteen":"18","end":"終わり（in the end＝最終的に）","enough":"十分な","estimate":"推定（値）・推定する","even":"〜でさえ（even so＝それでも）","existing":"既存の","expect":"見込む","exploratory":"探索的な","extra":"追加の","fair":"もっともな","feasibility":"実施可能性","feasible":"実施可能な","fell":"下がった（fall の過去形）","fifty":"50","forty-five":"45","forty-six":"46","full":"本格的な・完全な","gave":"与えた・出した（give の過去形）","half":"半分","healthy":"健康な","healthier":"より健康な","improvement":"改善","index":"指数（body mass index＝BMI）","interval":"区間","join":"参加する","large":"大きい","larger":"より大きい","level":"水準","like":"〜したい（would like to）","lost":"失った（lost sleep＝睡眠不足分）","mass":"質量（body mass index＝BMI）","matter":"重要である","measurement":"測定","minus":"マイナス","misclassify":"誤分類する","misclassified":"誤分類された","mixed":"混合の","month":"月","mood":"気分","motivated":"意欲のある","motivation":"意欲","new":"新しい","ninety":"90","ninety-five":"95","now":"今","number":"数","once":"1回","outside":"〜の外で","overestimate":"多めに見積もる・過大評価する","overestimated":"過大評価された","phq":"PHQ-9（うつ症状の質問票）","pilot":"予備の（pilot trial＝パイロット試験）","plus":"プラス","poor":"不良な","possible":"ありうる","precise":"精度が高い","properly":"きちんと","proportion":"割合","range":"範囲・幅がある","ranging":"幅がある","record":"記録する","recruitment":"募集","region":"地域","repeatedly":"繰り返し","residual":"残余の（residual confounding＝残余交絡）","responder":"反応者（responder analysis＝改善者の割合の解析）","same":"同じ","secondary":"副次的な","seen":"見られる（see の過去分詞）","seventy":"70","simply":"単に","sixteenth":"16番目の","sixty":"60","solve":"解決する","solved":"解決した","somewhat":"ある程度","speculate":"推測する","task":"業務・仕事","tend":"〜しがちである","third":"3番目の","threshold":"基準値・閾値","twenty-five":"25","two-sided":"両側の","unmeasured":"測定されていない","until":"〜まで","unwell":"体調が悪い","voluntarily":"自発的に","way":"方法","well":"よく","went":"なった・行った（go の過去形）","will":"〜する予定だ","zero-to-ten":"0〜10の",
+"about":"〜について・約","account":"説明する（account for）","adjust":"調整する","adjustment":"調整","admission":"入院","adult":"成人","adverse":"有害な","affect":"影響する","after":"〜の後","again":"もう一度","age":"年齢","agree":"同意する","ahead":"前へ（go ahead＝どうぞ）","also":"〜も","analysis":"解析・分析","analyze":"解析する・分析する","answer":"答え・答える","apply":"当てはまる・適用する","ask":"尋ねる","associate":"関連づける（be associated with＝〜と関連する）","attitude":"態度","average":"平均・平均する","bar":"棒（error bar＝誤差範囲）","base":"基づかせる（based on＝〜に基づく）","because":"〜なので","before":"〜の前","below":"〜を下回って","better":"より良い","between":"〜の間","beyond":"〜を超えて","body":"体・集まり（a body of evidence＝一連の知見）","both":"両方","briefly":"手短に","but":"しかし","caffeine":"カフェイン","calculation":"計算","can't":"できない","cannot":"できない","care":"ケア","careful":"慎重な","carry":"運ぶ（carry out＝実施する）","catch":"聞き取る・つかむ","causality":"因果関係","cause":"原因・引き起こす","challenge":"課題・難題","change":"変化・変わる","characteristic":"特性・特徴","cheap":"安い","choose":"選ぶ","chose":"選んだ（choose の過去形）","ci":"信頼区間（confidence interval）","clinical":"臨床の","clinically":"臨床的に","collect":"集める","come":"来る（come first＝最優先だ）","came":"来た（come の過去形）","commonly":"一般に・よく","community":"地域","compare":"比較する","competing":"競合する","complete":"完了する","conclude":"結論づける","condition":"状態","confirm":"確かめる","confounding":"交絡","consider":"考慮する","consistent":"一致した","contrary":"反対の（contrary to＝〜に反して）","control":"対照・管理する","controlled":"比較対照された","correctly":"正しく","cost":"費用","could":"〜できた・〜かもしれない","cutoff":"基準値・カットオフ","data":"データ","day":"日","day-shift":"日勤の","daytime":"日中","dealt":"対処した（deal with の過去形）","deal":"対処する（deal with）","decide":"決める","define":"定義する","definition":"定義","dementia":"認知症","depend":"〜による（depend on）","depression":"うつ","depressive":"抑うつの","despite":"〜にもかかわらず","detect":"検出する","didn't":"〜しなかった","differ":"異なる","difficult":"難しい","disrupt":"乱す","dot":"点","drop":"落ちる（drop out＝脱落する）","due":"〜のため（due to）","duration":"時間の長さ・持続時間","during":"〜の間","each":"それぞれの","early":"早い・早期の","education":"教育","effect":"効果・影響","efficiency":"効率","eighty":"80","elaborate":"詳しく説明する（elaborate on）","emerge":"現れる・浮かび上がる","environment":"環境","error":"誤差・誤り","event":"出来事・事象","every":"毎〜・すべての","evidence":"証拠・知見","examine":"調べる","example":"例","exclude":"除外する","exclusion":"除外","exercise":"運動","experience":"経験","explain":"説明する","explore":"探索する","factor":"要因","far":"遠く（as far as I know＝私の知る限り）","fast":"速い","feel":"感じる","felt":"感じた","female":"女性","few":"少数の","fig":"図（figure の略）","fim":"機能的自立度評価法（FIM）","first":"最初の・初めて","five":"5","focus":"焦点・焦点を当てる","follow":"続く・追跡する","forty":"40","forty-two":"42","found":"見つけた（find の過去形）","four":"4","fracture":"骨折","free":"自由な（feel free to＝気軽に〜する）","function":"機能","functional":"機能的な","future":"今後の・将来","gain":"改善・増加","get":"得る（get back to＝後で返事をする）","give":"与える","go":"行く（go ahead＝どうぞ）","good":"よい","great":"大きい（greater＝より大きい）","group":"群・グループ","grow":"増える","growing":"増えつつある","guideline":"ガイドライン","h":"時間（hour の略）","hand":"手（on the other hand＝一方で）","help":"役立つ・助ける","high":"高い","hip":"股関節（hip fracture＝大腿骨近位部骨折）","home":"自宅","honestly":"正直に言うと","hope":"願う","hospital":"病院","hour":"時間","how":"どのように","however":"しかし","hygiene":"衛生","hypothesis":"仮説","impact":"影響","important":"重要な","improve":"改善する","include":"含める・対象とする","inclusion":"選択（inclusion criteria＝選択基準）","increase":"増やす・増える","infer":"推論する","intake":"摂取量","interesting":"興味深い","interview":"面接・インタビュー","into":"〜の中へ（take into account＝考慮する）","japan":"日本","just":"ちょっと・ただ","keep":"保つ","kept":"保った（keep の過去形）","know":"知っている","known":"知られている","lack":"不足","last":"最後の・続く（lasted＝続いた）","late":"遅い","later":"後で","leading":"主要な","length":"長さ（length of stay＝在院日数）","less":"より少ない","let":"〜させる（Let me ...＝〜させてください）","light":"光（shed light on＝明らかにする）","limited":"制限された","line":"線（in line with＝〜と一致して）","linear":"線形の","little":"少し","long":"長い","look":"見る（look at＝調べる）","main":"主な","make":"作る（make sure＝確かめる、make sense＝筋が通る）","manager":"管理者（nurse manager＝看護師長）","many":"多くの","may":"〜かもしれない","meaningful":"意味のある","measure":"測定する","medication":"薬","method":"方法","might":"〜かもしれない","minimal":"最小の","minute":"分","missing":"欠けている","mixed-effects":"混合効果の","mixed-methods":"混合研究法の","mobilize":"離床させる","model":"モデル","moderate":"中程度の","moment":"少しの間","more":"もっと","morning":"朝","most":"ほとんどの・最も","motor":"運動の","move":"移る（move on to）","much":"多く","multi-center":"多施設の","name":"名前","need":"必要とする","next":"次の","next-day":"翌日の","night":"夜","night-shift":"夜勤の","night-to-night":"夜ごとの","nighttime":"夜間の","noise":"騒音","numerical":"数値の","nurse":"看護師","nurse-day":"人日（看護師1人の1日分）","often":"しばしば","old":"年をとった（older adults＝高齢者）","online":"オンラインの","only":"〜だけ","other":"ほかの","out":"外へ","over":"〜にわたって","overview":"概要","own":"自身の","p":"p値","pain":"痛み","pair":"組・ペア","part":"一部","patient":"患者","per":"〜あたり","perceive":"認識する","percent":"パーセント","phase":"段階","plan":"計画する","please":"どうぞ・お願いします","poorly":"よくない状態で","population":"集団・母集団","positive":"肯定的な","poster":"ポスター","presentation":"発表","previous":"以前の・先行の","primary":"主要な","priority":"優先事項","problem":"問題","program":"プログラム","promote":"促進する","promotion":"促進","propensity":"傾向（propensity score＝傾向スコア）","question":"質問","quick":"手短な","quite":"完全に（not quite＝あまり〜ない）","rate":"率・評価する","rating":"評価","recommend":"推奨する","recover":"回復する","recovery":"回復","reduce":"減らす","regular":"規則的な","rehabilitation":"リハビリテーション","relative":"相対的な（relative to＝〜と比べて）","remain":"〜のままである","repair":"修復・手術","repeat":"繰り返す","report":"報告する","respect":"点（with respect to＝〜に関して）","response":"回答・反応","result":"結果","rotating":"交代制の","rule":"規則（rule out＝除外する）","run":"走る（run out of＝〜がなくなる）","sample":"サンプル・標本","say":"言う","scale":"尺度","scope":"範囲","score":"得点・スコア","second":"2番目の","see":"見る・わかる","self-report":"自己申告","semi-structured":"半構造化の","sense":"意味（make sense＝筋が通る）","session":"セッション","set":"置く（set out to＝〜しようとする）","seven":"7","several":"いくつかの","severe":"重度の","sex":"性別","share":"共有する","shed":"注ぐ（shed light on＝明らかにする）","shift":"勤務（交代）","shift-working":"交代勤務の","short":"短い","shorter-than-usual":"いつもより短い","should":"〜すべき","show":"示す","shown":"示された","sign":"徴候（vital signs）","similar":"似た","single":"単一の","single-center":"単施設の","six":"6","size":"大きさ","sleep":"睡眠・眠る","sleepiness":"眠気","slept":"眠った（sleep の過去形）","slightly":"わずかに","slowly":"ゆっくり","small":"小さい","smd":"標準化平均差","sorry":"すみません","speak":"話す","speaker":"演者・話し手","staff":"スタッフ","start":"始める","state":"述べる","statistically":"統計的に","stay":"滞在（length of stay＝在院日数）","step":"段階","still":"それでも・まだ","strongly":"強く","study":"研究","such":"そのような（such as＝〜など）","suggest":"示唆する","summary":"要約","support":"支援する","sure":"確かな（make sure＝確かめる）・もちろん","surgery":"手術","surgical":"外科的な","survey":"調査","symptom":"症状","take":"取る（take into account＝考慮する）","talk":"発表・話す","tell":"伝える","ten":"10","term":"観点（in terms of＝〜の点で）","thank":"感謝する","thematic":"テーマの（thematic analysis＝テーマ分析）","think":"考える","three":"3","time":"時間","timing":"時間帯・タイミング","took":"取った（take の過去形）","total":"合計","training":"研修・訓練","trial":"試験","try":"試す","twenty-four":"24","two":"2","type":"種類","unable":"〜できない","unclear":"はっきりしない","understand":"理解する","understood":"理解した","unfortunately":"残念ながら","university":"大学","use":"使う","usual":"いつもの・通常の（usual care＝通常ケア）","variable":"変数","very":"とても","vital":"生命の（vital signs＝バイタルサイン）","vs":"対（versus）","walk":"歩く","want":"〜したい","ward-level":"病棟単位の","weak":"弱い","week":"週","whether":"〜かどうか","which":"どれ・〜するもの","who":"誰・〜する人","why":"なぜ","within":"〜以内に","wonder":"〜かなと思う（I'm wondering＝お聞きしたいのですが）","work":"働く・仕事","worth":"〜する価値がある","would":"〜だろう","wrist":"手首","x-axis":"横軸（x軸）","y":"歳（years の略）","y-axis":"縦軸（y軸）","year":"年","young":"若い","carried":"実施した（carry out の過去形）","tried":"試した（try の過去形）","word":"語・言葉","younger":"より若い",
+"question":"質問","answer":"答え","yes":"はい","no":"いいえ","what":"何","when":"いつ","where":"どこ","not":"〜ない","all":"すべて","any":"何か・どんな","one":"1・1つ","last":"最後の","first":"最初の"
+};
+
+/* text the voice reads (symbols spelled out) and the audio file name for a line */
+function spoken(t){return String(t).replace(/\.\.\./g,'').replace(/95% CI/g,'95 percent confidence interval').replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ')
+ .replace(/ = /g,' equals ').replace(/β/g,'beta').replace(/−/g,'minus ').replace(/p < \.001/g,'p less than 0.001').replace(/ < /g,' less than ').replace(/ > /g,' more than ').replace(/\bvs\./g,'versus').replace(/\bFig\./g,'Figure')
+ .replace(/(\d) y\b/g,'$1 years').replace(/(\d) h\b/g,'$1 hours').replace(/\bSMD\b/g,'S M D').replace(/(\d)–(\d)/g,'$1 to $2').replace(/–/g,' to ').replace(/;/g,',').replace(/\s+/g,' ').trim()}
+function afile(voice,text){let h=0x811c9dc5;const s=(voice||'buttery')+'|'+text;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')}
+
+/* ---------- state ---------- */
+const KEY='floorposter.v1';
+const D=Object.assign({rate:1,miss:{},star:{},gap:false,loop:false,hideEn:false,showJa:true,posterJa:false,hideMean:false},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(t,ms){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms||1800)}
+const PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+
+/* ---------- dictionary (works offline) ---------- */
+const DICT={};
+WORDS.forEach(w=>DICT[w[0].toLowerCase()]=w[1]);
+Object.entries(GLOSS).forEach(([k,v])=>{if(!DICT[k])DICT[k]=v});
+function lookup(w){
+  w=w.toLowerCase().replace(/[’']s$/,'').replace(/’/g,"'");
+  const t=[w,w.replace(/s$/,''),w.replace(/es$/,''),w.replace(/ies$/,'y'),w.replace(/ed$/,''),w.replace(/ed$/,'e'),w.replace(/d$/,''),w.replace(/ing$/,''),w.replace(/ing$/,'e'),w.replace(/ly$/,''),w.replace(/ily$/,'y'),w.replace(/([a-z])\1ed$/,'$1'),w.replace(/([a-z])\1ing$/,'$1'),w.replace(/er$/,''),w.replace(/est$/,''),w.replace(/ier$/,'y')];
+  for(const x of t)if(x&&DICT[x])return {w:x,ja:DICT[x]};
+  return null}
+function related(w){w=w.toLowerCase();const base=(lookup(w)||{w}).w;
+  return [...WORDS.filter(x=>x[0].includes(' ')&&x[0].toLowerCase().split(/[\s-]/).some(p=>p===w||p===base)).map(x=>[x[0],x[1]]),
+          ...IDIOMS.filter(x=>x[0].toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).some(p=>p===w||p===base)).map(x=>[x[0],x[1]])].slice(0,6)}
+const tok=en=>String(en).split(/([A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z])/).map((p,i)=>i%2?`<span class="w" data-w="${esc(p)}">${esc(p)}</span>`:esc(p)).join('');
+
+/* ---------- speech out: Claude voice when available, otherwise the device's own voice (offline) ---------- */
+let TTS=null,lineCb=null,stateCb=null;
+function fallbackSpeak(lines,rate){
+  const ss=window.speechSynthesis;if(!ss)return Promise.reject({code:'none'});
+  const busy=ss.speaking||ss.pending;ss.cancel();const vs=ss.getVoices().filter(v=>/^en/i.test(v.lang));
+  const pref={buttery:['en-US'],glassy:['en-GB','en-AU'],rounded:['en-AU','en-GB','en-IN']};
+  return new Promise((res,rej)=>{
+    const go=()=>lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(spoken(l.text));u.lang='en-US';u.rate=rate;
+      const v=(pref[l.voice]||['en-US']).map(p=>vs.find(x=>x.lang.replace('_','-')===p)).find(Boolean);if(v)u.voice=v;
+      u.onstart=()=>{lineCb&&lineCb(l.id);stateCb&&stateCb('speaking')};
+      if(i===lines.length-1){u.onend=()=>{stateCb&&stateCb('idle');res()};u.onerror=()=>{stateCb&&stateCb('idle');rej({code:'error'})}}
+      ss.speak(u)});
+    if(busy)setTimeout(go,80);else go()});
+}
+/* recorded voice files (home-screen app): play these first, they work offline and in standalone mode */
+const AU=typeof Audio!=='undefined'?new Audio():null;let auStop=null;
+const hasFile=l=>typeof AUDIO!=='undefined'&&AUDIO.has(afile(l.voice||'buttery',l.text));
+/* audio is fetched as a whole file and played from memory: iPhone home-screen apps do not reliably stream it in parts */
+const SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';let unlocked=false;
+function unlock(){if(unlocked||!AU||!AU.paused)return;try{AU.src=SILENT;const p=AU.play();if(p&&p.then)p.then(()=>{unlocked=true},()=>{})}catch(e){}}
+['touchend','click'].forEach(t=>document.addEventListener(t,unlock,true));
+const BLOBS=new Map();
+function blobUrl(name){if(!BLOBS.has(name))BLOBS.set(name,fetch('audio/'+name+'.mp3').then(r=>{if(!r.ok)throw {code:'file'};return r.blob()}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}))).catch(e=>{BLOBS.delete(name);throw {code:'file'}}));return BLOBS.get(name)}
+async function playFile(l,rate,my){
+  const url=await blobUrl(afile(l.voice||'buttery',l.text));if(my!==SPK)throw {code:'stopped'};
+  return new Promise((res,rej)=>{let done=false,guard=null;
+    const fin=ok=>{if(done)return;done=true;clearTimeout(guard);auStop=null;AU.onended=AU.onerror=AU.ontimeupdate=AU.onloadedmetadata=null;ok?res():rej({code:'file'})};
+    auStop=()=>{done=true;clearTimeout(guard);AU.onended=AU.onerror=AU.ontimeupdate=AU.onloadedmetadata=null;try{AU.pause()}catch(e){}rej({code:'stopped'})};
+    AU.onended=()=>fin(true);AU.onerror=()=>fin(false);
+    /* in case "ended" never arrives, finish when the time runs out */
+    AU.ontimeupdate=()=>{if(AU.duration&&AU.currentTime>=AU.duration-0.05)fin(true)};
+    AU.onloadedmetadata=()=>{clearTimeout(guard);if(AU.duration&&isFinite(AU.duration))guard=setTimeout(()=>fin(true),(AU.duration/rate+1.5)*1000)};
+    AU.src=url;AU.defaultPlaybackRate=rate;AU.playbackRate=rate;try{AU.preservesPitch=true}catch(e){}
+    const p=AU.play();if(p&&p.catch)p.catch(()=>{if(!done){done=true;auStop=null;rej({code:'play'})}})})}
+async function fileSpeak(lines,rate,my){
+  for(let i=0;i<lines.length;i++){const l=lines[i];if(my!==SPK)throw {code:'stopped'};lineCb&&lineCb(l.id);stateCb&&stateCb('speaking');
+    const nx=lines[i+1];if(nx&&hasFile(nx))blobUrl(afile(nx.voice||'buttery',nx.text)).catch(()=>{});
+    if(hasFile(l)){try{await playFile(l,rate,my);continue}catch(e){if(my!==SPK||e.code==='stopped')throw e}}
+    await fallbackSpeak([l],rate)}
+  stateCb&&stateCb('idle')}
+let SPK=0,ttsOn=false,ttsSettled=!(window.claude&&window.claude.use),ttsP=null,ttsWhy='';
+async function speak(lines,rate){
+  rate=rate||D.rate;const my=++SPK;
+  if(typeof AUDIO!=='undefined'&&AU&&lines.some(hasFile))return fileSpeak(lines,rate,my);
+  if(!TTS&&!ttsSettled&&ttsP){await Promise.race([ttsP,sleep(6000)]);if(my!==SPK)throw {code:'stopped'}}
+  if(TTS)return TTS.speak(lines.map(l=>({text:l.text,voice:l.voice||'buttery',id:l.id,language:'en',rate})),{rate}).catch(e=>{
+    if(my!==SPK)throw e;
+    ttsWhy=(e&&e.code)||'error';if(ttsWhy==='not_granted')TTS=null;
+    return fallbackSpeak(lines,rate).catch(f=>{if(my===SPK)noVoice();throw f})});
+  return fallbackSpeak(lines,rate).catch(e=>{if(e&&e.code==='none'&&my===SPK)noVoice();throw e});
+}
+function noVoice(){toast('この画面では音声が出せません。Chrome か Safari で開くと端末の読み上げで音が出ます',6000)}
+function stopSpeak(){SPK++;if(auStop){const f=auStop;auStop=null;f()}else if(AU){try{AU.pause()}catch(e){}}if(TTS&&ttsOn){try{const p=TTS.stop();p&&p.catch&&p.catch(()=>{})}catch(e){}}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}}
+if(window.claude&&window.claude.use){
+  ttsP=claude.use('tts').then(t=>{ttsSettled=true;if(!t)return;TTS=t;t.onLine(e=>lineCb&&lineCb(e.id));t.onState(e=>{ttsOn=e.state!=='idle';stateCb&&stateCb(e.state)})}).catch(()=>{ttsSettled=true});
+}
+if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+
+/* sentence registry: id -> {text, voice} */
+let REG={};
+const reg=(id,text,who)=>{REG[id]={text,voice:(WHO[who]||WHO.P).v};return id};
+let RUN=0,PLAYING=null;
+function stopAll(){RUN++;stopSpeak();PLAYING=null;document.querySelectorAll('.s.now').forEach(e=>e.classList.remove('now'));syncBtns()}
+function syncBtns(){document.querySelectorAll('[data-run]').forEach(b=>{const on=PLAYING===b.dataset.run;b.classList.toggle('on',on);b.innerHTML=on?'■ 止める':b.dataset.label})}
+function mark(id){document.querySelectorAll('.s.now').forEach(e=>e.classList.remove('now'));const e=document.querySelector(`.s[data-id="${CSS.escape(id)}"]`);if(e){e.classList.add('now');e.scrollIntoView({block:'center',behavior:'smooth'})}}
+const L=id=>({text:REG[id].text,voice:REG[id].voice,id});
+async function playOne(id){stopAll();lineCb=mark;mark(id);try{await speak([L(id)])}catch(e){}const e=document.querySelector(`.s[data-id="${CSS.escape(id)}"]`);e&&e.classList.remove('now')}
+/* continuous play: one tap plays every sentence in order. With gap on, a pause for repeating after each one */
+async function playRun(name,ids,opt={}){
+  if(PLAYING===name){stopAll();return}
+  stopAll();const my=RUN;PLAYING=name;syncBtns();
+  do{
+    if(!opt.gap){lineCb=mark;try{await speak(ids.map(L))}catch(e){if(my!==RUN)return}}
+    else{lineCb=null;for(const id of ids){if(my!==RUN)return;mark(id);try{await speak([L(id)])}catch(e){if(my!==RUN)return}
+      const n=REG[id].text.split(/\s+/).length;await sleep(Math.max(1500,n*600/D.rate))}}
+    if(my!==RUN)return;
+    if(opt.loop)await sleep(1200);
+  }while(opt.loop&&my===RUN);
+  if(my===RUN)stopAll();
+}
+
+/* ---------- misses for review: an item leaves after 2 correct answers in a row ---------- */
+function record(key,ok){if(ok){if(D.miss[key]){D.miss[key].c=(D.miss[key].c||0)+1;if(D.miss[key].c>=2)delete D.miss[key]}}else D.miss[key]={c:0,t:Date.now()};save()}
+
+/* ---------- views ---------- */
+let V='qa',S={clip:null,poster:'p1',wsub:'words',wcat:'all',sset:'s1',tsub:'menu',quiz:null};
+function go(v){if(v!==V)stopAll();V=v;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));render();window.scrollTo(0,0)}
+function render(){REG={};const m=$('#main');m.innerHTML=({qa:vQA,poster:vPoster,learn:vLearn,shadow:vShadow,test:vTest})[V]();syncBtns()}
+const sw=(k,label)=>`<button class="switch ${D[k]?'on':''}" data-act="toggle" data-k="${k}"><span class="dot"></span>${label}</button>`;
+const fieldTag=f=>`<span class="tag ${f}">${FIELDS[f]}</span>`;
+const starBtn=k=>`<button class="star ${D.star[k]?'on':''}" data-act="star" data-k="${esc(k)}" aria-label="☆に保存">${D.star[k]?'★':'☆'}</button>`;
+function sRow(id,en,ja,who,extra=''){reg(id,en,who);return `<div class="s" data-id="${esc(id)}"><button class="play" data-act="one" data-id="${esc(id)}" aria-label="この文を再生">${PLAY}</button><div class="tx">${who?`<div class="who ${who}">${WHO[who].n}</div>`:''}<div class="en">${tok(en)}</div>${ja?`<div class="ja jo">${esc(ja)}</div>`:''}</div>${extra}</div>`}
+
+/* inline multiple choice (shuffled once per render) */
+let MC={};let mcN=0;
+function mcBlock(key,ask,opts,a,why){const id='m'+(++mcN);const order=shuf(opts.map((o,i)=>i));MC[id]={key,a,why,order};
+  return `<div class="card" id="${id}"><p><b>${esc(ask)}</b></p>${order.map(i=>`<button class="opt" data-act="mc" data-m="${id}" data-i="${i}">${esc(opts[i])}</button>`).join('')}<div class="fbx"></div></div>`}
+
+/* 質疑を聞く */
+function vQA(){
+  if(!S.clip)return `<h2>質疑応答を聞く</h2><p class="mute">座長・質問者・発表者のやりとりを聞いて、要点を選びます。答えるとスクリプトと和訳が出ます。</p><div class="list">${CLIPS.map(c=>`<button class="item" data-act="clip" data-id="${c.id}">${fieldTag(c.field)}<span class="tag ty">${c.type}</span><b>${esc(c.title)}</b></button>`).join('')}</div>`;
+  const c=CLIPS.find(x=>x.id===S.clip),ids=c.lines.map((l,i)=>reg(c.id+'-'+i,l[1],l[0]));const qids=c.lines.map((l,i)=>l[0]==='Q'?ids[i]:null).filter(Boolean);
+  const done=S.clipDone===c.id;const i=CLIPS.indexOf(c);
+  return `<div class="row"><button class="btn sm" data-act="clip" data-id="">← 一覧</button></div>
+  <div>${fieldTag(c.field)}<span class="tag ty">${c.type}</span></div><h2 style="margin-top:6px">${esc(c.title)}</h2>
+  <button class="btn main big" data-run="qa-all" data-label="▶ やりとりを全部聞く" data-act="run" data-ids="${ids.join(',')}"></button>
+  <div class="row"><button class="btn" data-run="qa-q" data-label="▶ 質問だけ聞く" data-act="run" data-ids="${qids.join(',')}"></button><button class="btn" data-act="script">${done?'スクリプトを隠す':'スクリプトを見る'}</button></div>
+  ${mcBlock('c:'+c.id,c.q.ask,c.q.opts,c.q.a,'')}
+  <div id="script" ${done?'':'hidden'}><h3>スクリプト</h3><div class="row">${sw('showJa','和訳')}</div><div class="card ${D.showJa?'':'hide-ja'}">${c.lines.map((l,j)=>sRow(ids[j],l[1],l[2],l[0])).join('')}</div>
+  <h3>聞き取りのポイント</h3><ul class="keys">${c.keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
+  <div class="row" style="margin-top:16px">${i<CLIPS.length-1?`<button class="btn main" data-act="clip" data-id="${CLIPS[i+1].id}">次のやりとりへ →</button>`:''}</div>`}
+
+/* ポスターを読む */
+function vPoster(){
+  const p=POSTERS.find(x=>x.id===S.poster);let all=[];let n=0;
+  const secs=p.sec.map(([h,ss])=>`<div class="psec"><h4>${h}</h4>${ss.map(s=>{const id=p.id+'-'+(n++);all.push(id);return sRow(id,s[0],s[1],'P')}).join('')}</div>`).join('');
+  return `<h2>ポスターを読む</h2><p class="mute">見出しごとに要点をつかむ練習です。単語をタップすると意味が出ます（オフラインでも表示）。架空の研究です。</p>
+  <div class="seg">${POSTERS.map(x=>`<button class="${x.id===p.id?'on':''}" data-act="poster" data-id="${x.id}">${FIELDS[x.field]}</button>`).join('')}</div>
+  <div class="row">${sw('posterJa','和訳')}<button class="btn" data-run="poster" data-label="▶ 全部読み上げ" data-act="run" data-ids="${all.join(',')}"></button></div>
+  <div class="poster ${D.posterJa?'':'hide-ja'}"><div class="ptitle"><div class="en">${esc(p.title)}</div><div class="ja jo">${esc(p.ja)}</div><div style="font-size:15px;opacity:.85;margin-top:4px">${fieldTag(p.field)}${p.design}</div></div>${secs}</div>
+  <h3>読み取りチェック</h3>${p.qs.map((q,i)=>mcBlock('p:'+p.id+':'+i,q.ask,q.opts,q.a,'')).join('')}
+  <div class="note">読むコツ：Aim/Objective（目的）→ Results の最初の文 → Conclusion の順に読むと30秒で要点がつかめます。</div>`}
+
+/* 単語・表現・文法 */
+function vLearn(){
+  const seg=`<div class="seg">${[['words','頻出単語'],['idioms','頻出イディオム'],['grammar','頻出文法']].map(([k,l])=>`<button class="${S.wsub===k?'on':''}" data-act="wsub" data-k="${k}">${l}</button>`).join('')}</div>`;
+  if(S.wsub==='words'){
+    const list=WORDS.filter(w=>S.wcat==='all'||w[2]===S.wcat);
+    return `<h2>頻出単語</h2>${seg}<div class="seg">${[['all','全部'],...Object.entries(WCATS)].map(([k,l])=>`<button class="${S.wcat===k?'on':''}" data-act="wcat" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="row">${sw('hideMean','意味を隠す')}<span class="mute">${list.length}語</span></div>
+    <div class="card ${D.hideMean?'hide-mean':''}">${list.map(w=>`<div class="wrow" data-act="peek"><button class="play ghost" data-act="say" data-t="${esc(w[0])}" aria-label="発音">${PLAY}</button><div class="tx"><div class="en">${esc(w[0])}</div><div class="ja">${esc(w[1])}</div></div>${starBtn('w:'+w[0])}</div>`).join('')}</div>`}
+  if(S.wsub==='idioms')return `<h2>頻出イディオム・定型表現</h2>${seg}<p class="mute">質疑応答とポスターでよく出る表現です。例文の▶で読み上げます。</p>
+    ${IDIOMS.map((x,i)=>`<div class="card"><div class="row" style="margin:0"><div style="flex:1"><div class="en"><b>${esc(x[0])}</b></div><div class="ja">${esc(x[1])}</div></div>${starBtn('i:'+x[0])}</div>${sRow('id'+i,x[2],x[3],'P')}</div>`).join('')}`;
+  return `<h2>頻出文法</h2>${seg}<p class="mute">質疑応答（聞く）とポスター（読む）で特に大事な文法です。</p>
+  ${GRAMMAR.map(g=>{const hi=esc(g.ex).replace(esc(g.hi),`<span class="hl">${esc(g.hi)}</span>`);reg('gx'+g.id,g.ex,'P');
+    return `<div class="card"><div><span class="tag ty">${g.use}</span></div><h3 style="margin-top:6px">${esc(g.name)}</h3><p>${esc(g.exp)}</p>
+    <div class="s" data-id="gx${g.id}"><button class="play" data-act="one" data-id="gx${g.id}">${PLAY}</button><div class="tx"><div class="en">${hi}</div><div class="ja">${esc(g.exJa)}</div></div></div>
+    ${g.qz.map((q,i)=>mcBlock('g:'+g.id+':'+i,q.s,q.opts,q.a,q.why)).join('')}</div>`}).join('')}`}
+
+/* シャドーイング */
+function vShadow(){
+  const sets=S.sset==='all'?SHADOW:SHADOW.filter(s=>s.id===S.sset);let ids=[];
+  const body=sets.map(s=>`${S.sset==='all'?`<h3>${esc(s.name)}</h3>`:''}<div class="card">${s.items.map((x,i)=>{const id=s.id+'-'+i;ids.push(id);return sRow(id,x[0],x[1],s.id==='s5'?'C':'P')}).join('')}</div>`).join('');
+  return `<h2>シャドーイング</h2>
+  <div class="seg">${SHADOW.map(s=>`<button class="${S.sset===s.id?'on':''}" data-act="sset" data-k="${s.id}">${esc(s.name)}</button>`).join('')}<button class="${S.sset==='all'?'on':''}" data-act="sset" data-k="all">全部</button></div>
+  <div class="sticky"><button class="btn main big" data-run="shadow" data-label="▶ 連続再生（${ids.length}文）" data-act="shadowrun" data-ids="${ids.join(',')}"></button>
+  <div class="row">${sw('gap','文ごとに間をあける')}${sw('loop','くり返す')}${sw('hideEn','英文を隠す')}${sw('showJa','和訳')}</div></div>
+  <p class="mute">1回タップで全文を順に再生します。1文だけ聞くときは各文の▶を押します。英文を隠しているときは文をタップすると見えます。速さは右上で変えられます。</p>
+  <div class="${D.hideEn?'hide-en':''} ${D.showJa?'':'hide-ja'}">${body}</div>`}
+
+/* テスト */
+const TESTS={word:'単語の意味',idiom:'イディオム',grammar:'文法',order:'並び替え',listen:'聞き取り'};
+function orderPool(){return [...SHADOW.flatMap(s=>s.items),...IDIOMS.map(x=>[x[2],x[3]])].filter(x=>x[0].split(' ').length<=12&&x[0].split(' ').length>=4)}
+function listenPool(){return [...SHADOW.flatMap(s=>s.items),...IDIOMS.map(x=>[x[2],x[3]])]}
+function makeQ(key){
+  const [k,...r]=key.split(':');const rest=r.join(':');
+  if(k==='w'){const w=WORDS.find(x=>x[0]===rest);if(!w)return null;const same=shuf(WORDS.filter(x=>x!==w&&x[2]===w[2])).slice(0,3);const d=same.length<3?shuf(WORDS.filter(x=>x!==w)).slice(0,3-same.length):[];
+    return {key,kind:'mc',head:'英単語の意味は？',say:w[0],big:w[0],opts:[w[1],...[...same,...d].map(x=>x[1])],a:0}}
+  if(k==='i'){const x=IDIOMS.find(y=>y[0]===rest);if(!x)return null;return {key,kind:'mc',head:'この意味の英語表現は？',big:x[1],bigJa:true,opts:[x[0],...shuf(IDIOMS.filter(y=>y!==x)).slice(0,3).map(y=>y[0])],a:0,after:x[2]}}
+  if(k==='g'){const [gid,i]=rest.split(':');const g=GRAMMAR.find(x=>x.id===gid);if(!g)return null;const q=g.qz[+i];return {key,kind:'mc',head:g.name,big:q.s,opts:q.opts,a:q.a,why:q.why}}
+  if(k==='o'){const x=orderPool().find(y=>y[0]===rest)||listenPool().find(y=>y[0]===rest);if(!x)return null;return {key,kind:'order',en:x[0],ja:x[1]}}
+  if(k==='l'){const pool=listenPool();const x=pool.find(y=>y[0]===rest);if(!x)return null;return {key,kind:'mc',head:'聞こえた英文の意味は？',say:x[0],listen:true,opts:[x[1],...shuf(pool.filter(y=>y!==x)).slice(0,3).map(y=>y[1])],a:0}}
+  if(k==='c'){const c=CLIPS.find(x=>x.id===rest);if(!c)return null;return {key,kind:'mc',head:'質疑を聞いて答える（'+c.title+'）',sayLines:c.lines.map(l=>({text:l[1],voice:WHO[l[0]].v})),listen:true,big:c.q.ask,bigJa:true,opts:c.q.opts,a:c.q.a}}
+  if(k==='p'){const [pid,i]=rest.split(':');const p=POSTERS.find(x=>x.id===pid);if(!p)return null;const q=p.qs[+i];return {key,kind:'mc',head:'ポスター：'+p.ja,big:q.ask,bigJa:true,opts:q.opts,a:q.a}}
+  return null}
+function startTest(t){
+  let keys;
+  if(t==='word')keys=shuf(WORDS).slice(0,10).map(w=>'w:'+w[0]);
+  else if(t==='idiom')keys=shuf(IDIOMS).slice(0,10).map(x=>'i:'+x[0]);
+  else if(t==='grammar')keys=shuf(GRAMMAR.flatMap(g=>g.qz.map((q,i)=>'g:'+g.id+':'+i))).slice(0,10);
+  else if(t==='order')keys=shuf(orderPool()).slice(0,8).map(x=>'o:'+x[0]);
+  else if(t==='listen')keys=shuf(listenPool()).slice(0,10).map(x=>'l:'+x[0]);
+  else if(t==='review')keys=shuf(Object.keys(D.miss)).slice(0,15);
+  const qs=keys.map(makeQ).filter(Boolean);if(!qs.length){toast('問題がありません');return}
+  S.quiz={t,qs,i:0,ok:0,ans:null,pick:[]};S.tsub='run';render();autoSay()}
+function autoSay(){const q=S.quiz&&S.quiz.qs[S.quiz.i];if(q&&q.listen)setTimeout(()=>sayQ(),250)}
+function sayQ(){const q=S.quiz&&S.quiz.qs[S.quiz.i];if(!q)return;stopAll();if(q.sayLines)speak(q.sayLines).catch(()=>{});else if(q.say)speak([{text:q.say,voice:'buttery'}]).catch(()=>{})}
+function vTest(){
+  if(S.tsub==='run'&&S.quiz)return vQuiz();
+  const nMiss=Object.keys(D.miss).length,stars=Object.keys(D.star).filter(k=>D.star[k]);
+  return `<h2>テスト</h2><p class="mute">1回10問前後。間違えた問題は「復習」にたまり、2回続けて正解すると消えます。</p>
+  ${Object.entries(TESTS).map(([k,l])=>`<button class="btn big" style="margin:6px 0" data-act="test" data-k="${k}">${l}</button>`).join('')}
+  <h2>復習</h2><button class="btn main big" data-act="test" data-k="review" ${nMiss?'':'disabled'}>間違えた問題を解く（${nMiss}問）</button>
+  <h3>☆ 保存した語句（${stars.length}）</h3>${stars.length?`<div class="card">${stars.map(k=>{const [t,...r]=k.split(':');const en=r.join(':');const ja=t==='w'?(WORDS.find(w=>w[0]===en)||[])[1]:(IDIOMS.find(w=>w[0]===en)||[])[1];
+    return `<div class="wrow"><button class="play ghost" data-act="say" data-t="${esc(en)}">${PLAY}</button><div class="tx"><div class="en">${esc(en)}</div><div class="ja">${esc(ja||'')}</div></div>${starBtn(k)}</div>`}).join('')}</div>`:'<p class="mute">単語・イディオムの☆を押すとここに集まります。</p>'}`}
+function vQuiz(){
+  const Z=S.quiz;if(Z.i>=Z.qs.length)return `<h2>${Z.t==='review'?'復習':TESTS[Z.t]}：結果</h2><div class="card"><p class="en"><b>${Z.ok} / ${Z.qs.length} 問正解</b></p><p class="mute">間違えた問題は復習にたまりました（いま ${Object.keys(D.miss).length} 問）。</p></div>
+    <div class="row"><button class="btn main" data-act="test" data-k="${Z.t}">もう一度</button><button class="btn" data-act="tmenu">テスト一覧へ</button></div>`;
+  const q=Z.qs[Z.i];const head=`<div class="row"><button class="btn sm" data-act="tmenu">← 一覧</button><span class="prog">${Z.i+1} / ${Z.qs.length}</span></div><p class="mute">${esc(q.head||'')}</p>`;
+  if(q.kind==='order'){
+    if(!Z.toks||Z.tokFor!==q.key){Z.toks=shuf(q.en.split(' ').map((w,i)=>({w,i})));Z.tokFor=q.key;Z.pick=[]}
+    const done=Z.ans!==null;
+    return head+`<p class="mute">語句を正しい順にタップしてください（もう一度タップで戻す）。</p><div class="card"><p><b>${esc(q.ja)}</b></p>
+    <div class="answer chips">${Z.pick.map((ti,j)=>`<button class="chip" data-act="unpick" data-j="${j}">${esc(Z.toks[ti].w)}</button>`).join('')}</div>
+    <div class="chips">${Z.toks.map((t,ti)=>`<button class="chip ${Z.pick.includes(ti)?'used':''}" data-act="pick" data-t="${ti}" ${Z.pick.includes(ti)||done?'disabled':''}>${esc(t.w)}</button>`).join('')}</div>
+    ${done?`<p class="fb ${Z.ans?'ok':'ng'}">${Z.ans?'正解！':'不正解'}</p><p class="en">${esc(q.en)}</p><div class="row"><button class="btn" data-act="say" data-t="${esc(q.en)}">▶ 聞く</button><button class="btn main" data-act="next">次へ</button></div>`
+    :`<div class="row"><button class="btn" data-act="oreset">やり直す</button><button class="btn main" data-act="ocheck" ${Z.pick.length===Z.toks.length?'':'disabled'}>答え合わせ</button></div>`}</div>`}
+  if(!Z.order||Z.orderFor!==q.key){Z.order=shuf(q.opts.map((o,i)=>i));Z.orderFor=q.key}
+  const done=Z.ans!==null;
+  return head+`<div class="card">${q.big?`<p class="${q.bigJa?'':'en'}" style="${q.bigJa?'font-size:20px':''}"><b>${esc(q.big)}</b></p>`:''}
+  ${q.say||q.sayLines?`<div class="row"><button class="btn ${q.listen?'main':''}" data-act="sayq">▶ ${q.listen?'音声を聞く':'発音'}</button></div>`:''}
+  ${Z.order.map(i=>`<button class="opt ${done&&i===q.a?'ok':''} ${done&&Z.picked===i&&i!==q.a?'ng':''}" data-act="ans" data-i="${i}" ${done?'disabled':''}>${esc(q.opts[i])}</button>`).join('')}
+  ${done?`<p class="fb ${Z.ans?'ok':'ng'}">${Z.ans?'正解！':'不正解'}</p>${q.why?`<p>${esc(q.why)}</p>`:''}${q.listen&&q.say?`<p class="en">${esc(q.say)}</p>`:''}${q.after?`<p class="en">${esc(q.after)}</p>`:''}<button class="btn main" data-act="next">次へ</button>`:''}</div>`}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const w=e.target.closest('.w');if(w&&!e.target.closest('button')){wordSheet(w.dataset.w);return}
+  const b=e.target.closest('[data-act]');
+  if(!b){const s=e.target.closest('.hide-en .s');if(s)s.classList.toggle('peek');return}
+  const a=b.dataset.act;
+  if(a==='peek'){if(D.hideMean&&!e.target.closest('button'))b.classList.toggle('peek');return}
+  if(a==='one'){e.stopPropagation();playOne(b.dataset.id);return}
+  if(a==='say'){e.stopPropagation();stopAll();speak([{text:b.dataset.t,voice:'buttery'}]).catch(()=>{});return}
+  if(a==='sayq'){sayQ();return}
+  if(a==='run'){playRun(b.dataset.run,b.dataset.ids.split(','),{});return}
+  if(a==='shadowrun'){playRun('shadow',b.dataset.ids.split(','),{gap:D.gap,loop:D.loop});return}
+  if(a==='toggle'){D[b.dataset.k]=!D[b.dataset.k];save();
+    if(b.dataset.k==='gap'||b.dataset.k==='loop'){b.classList.toggle('on',D[b.dataset.k]);if(PLAYING==='shadow'){stopAll();toast('設定を変えました。もう一度 ▶ を押してください')}return}
+    const keep=window.scrollY;const wasPlaying=PLAYING;if(wasPlaying)stopAll();render();window.scrollTo(0,keep);return}
+  if(a==='star'){const k=b.dataset.k;if(D.star[k])delete D.star[k];else D.star[k]=1;save();b.classList.toggle('on',!!D.star[k]);b.textContent=D.star[k]?'★':'☆';if(V==='test'){const y=scrollY;render();scrollTo(0,y)}return}
+  if(a==='clip'){stopAll();S.clip=b.dataset.id||null;S.clipDone=null;render();scrollTo(0,0);return}
+  if(a==='script'){const sc=$('#script');sc.hidden=!sc.hidden;b.textContent=sc.hidden?'スクリプトを見る':'スクリプトを隠す';if(!sc.hidden)S.clipDone=S.clip;return}
+  if(a==='poster'){stopAll();S.poster=b.dataset.id;render();return}
+  if(a==='wsub'){stopAll();S.wsub=b.dataset.k;render();scrollTo(0,0);return}
+  if(a==='wcat'){S.wcat=b.dataset.k;render();return}
+  if(a==='sset'){stopAll();S.sset=b.dataset.k;render();scrollTo(0,0);return}
+  if(a==='mc'){const m=MC[b.dataset.m],box=$('#'+b.dataset.m);if(box.dataset.done)return;box.dataset.done=1;const i=+b.dataset.i,ok=i===m.a;record(m.key,ok);
+    box.querySelectorAll('.opt').forEach(o=>{const j=+o.dataset.i;if(j===m.a)o.classList.add('ok');else if(j===i)o.classList.add('ng')});
+    box.querySelector('.fbx').innerHTML=`<p class="fb ${ok?'ok':'ng'}">${ok?'正解！':'不正解'}</p>${m.why?`<p>${esc(m.why)}</p>`:''}`;
+    if(m.key.startsWith('c:')){S.clipDone=S.clip;const sc=$('#script');if(sc)sc.hidden=false;const sb=document.querySelector('[data-act=script]');if(sb)sb.textContent='スクリプトを隠す'}return}
+  if(a==='test'){stopAll();startTest(b.dataset.k);scrollTo(0,0);return}
+  if(a==='tmenu'){stopAll();S.tsub='menu';S.quiz=null;render();return}
+  const Z=S.quiz;
+  if(a==='ans'&&Z&&Z.ans===null){const q=Z.qs[Z.i],i=+b.dataset.i;Z.picked=i;Z.ans=i===q.a;if(Z.ans)Z.ok++;record(q.key,Z.ans);render();return}
+  if(a==='next'&&Z){stopAll();Z.i++;Z.ans=null;Z.picked=null;Z.pick=[];render();scrollTo(0,0);autoSay();return}
+  if(a==='pick'&&Z){Z.pick.push(+b.dataset.t);render();return}
+  if(a==='unpick'&&Z&&Z.ans===null){Z.pick.splice(+b.dataset.j,1);render();return}
+  if(a==='oreset'&&Z){Z.pick=[];render();return}
+  if(a==='ocheck'&&Z){const q=Z.qs[Z.i];const got=Z.pick.map(ti=>Z.toks[ti].w).join(' ');Z.ans=got===q.en;if(Z.ans)Z.ok++;record(q.key,Z.ans);render();return}
+});
+function wordSheet(raw){
+  const hit=lookup(raw),rel=related(raw);const word=hit?hit.w:raw;
+  $('#sheet').innerHTML=`<div class="in"><div class="row" style="margin:0"><div style="flex:1"><div class="en"><b>${esc(word)}</b></div><div style="font-size:19px">${hit?esc(hit.ja):'<span class="mute">この語は内蔵の辞書にありません</span>'}</div></div><button class="play" data-act="say" data-t="${esc(word)}">${PLAY}</button></div>
+  ${rel.length?`<h3>この語を含む表現</h3>${rel.map(r=>`<div class="wrow"><div class="tx"><div class="en" style="font-size:18px">${esc(r[0])}</div><div class="ja">${esc(r[1])}</div></div></div>`).join('')}`:''}
+  <button class="btn big" style="margin-top:12px" data-act="close">閉じる</button></div>`;
+  $('#sheet').hidden=false}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-act=close]'))$('#sheet').hidden=true});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.v)));
+const RATES=[[0.7,'ゆっくり'],[0.85,'やや遅め'],[1,'ふつう'],[1.15,'やや速め']];
+function rateLabel(){$('#rate').textContent='速さ '+(RATES.find(r=>r[0]===D.rate)||RATES[2])[1]}
+$('#rate').addEventListener('click',()=>{const i=RATES.findIndex(r=>r[0]===D.rate);D.rate=RATES[(i+1)%RATES.length][0];save();rateLabel();toast('読み上げの速さ：'+RATES.find(r=>r[0]===D.rate)[1])});
+rateLabel();go('qa');
+/* home-screen app: save every voice file on the phone so audio works without Wi-Fi */
+const ACACHE='fp-audio-v1';let prepping=false;
+function dlShow(html,ok){const e=$('#dl');e.hidden=false;e.className=ok?'ok':'';e.innerHTML=html}
+async function prepAudio(){
+  if(typeof AUDIO==='undefined'||!('caches' in window)||prepping)return;prepping=true;
+  try{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    const c=await caches.open(ACACHE);const have=new Set((await c.keys()).map(r=>r.url.split('/').pop()));
+    const all=[...AUDIO],need=all.filter(n=>!have.has(n+'.mp3'));let done=all.length-need.length;
+    const show=()=>dlShow(`オフライン用の音声を保存しています… ${done} / ${all.length}<div class="bar"><i style="width:${Math.round(done/all.length*100)}%"></i></div>`);
+    if(need.length)show();let fail=0;
+    for(let i=0;i<need.length;i+=6){
+      await Promise.all(need.slice(i,i+6).map(async n=>{const u='audio/'+n+'.mp3';
+        try{const r=await fetch(u,{cache:'reload'});if(!r.ok)throw 0;await c.put(u,r);done++}catch(e){fail++}}));
+      show();if(fail>12)break}
+    if(done>=all.length){dlShow('✓ 音声を保存しました。Wi-Fi がなくても音声が出ます。',true);setTimeout(()=>{$('#dl').hidden=true},5000)}
+    else dlShow(`音声の保存が途中です（${done} / ${all.length}）。Wi-Fi につないでアプリを開くと続きを保存します。`);
+  }catch(e){dlShow('音声を保存できませんでした。Wi-Fi につないでアプリを開き直してください。')}
+  prepping=false}
+if(typeof AUDIO!=='undefined'){setTimeout(prepAudio,800);window.addEventListener('online',prepAudio)}
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
